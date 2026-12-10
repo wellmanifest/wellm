@@ -14,3 +14,14 @@ node_modules/
 coverage/
 .wellm/
 .intent/
+
+# Repository-local worktrees and operational state
+/.worktrees/
+/.subactor/leases/
+/.subactor/sessions/
+/.subactor/recovery/
+/.subactor/receipts/
+/.subactor/cache/
+/.subactor/snapshots/
+*.egg
+/target/

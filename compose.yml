@@ -11,7 +11,6 @@ x-runtime-environment: &runtime-environment
   WELLMANIFEST_TOKEN: ${WELLMANIFEST_TOKEN:-}
 
 x-runtime: &runtime
-  image: ${WELLMANIFEST_IMAGE:-wellmanifest/wellm}:${WELLMANIFEST_IMAGE_TAG:-0.2.0rc4-dev}
   build:
     context: .
     dockerfile: Dockerfile
@@ -46,7 +45,7 @@ services:
       retries: 12
 
   mqtt:
-    image: eclipse-mosquitto:2.0.21
+    image: eclipse-mosquitto:2.0.21@sha256:94f5a3d7deafa59fa3440d227ddad558f59d293c612138de841eec61bfa4d353
     command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
     volumes:
       - ./docker/mosquitto.conf:/mosquitto-no-auth.conf:ro
@@ -82,7 +81,6 @@ services:
     build:
       context: .
       dockerfile: docker/www.Dockerfile
-    image: wellmanifest/wellm-www:${WELLMANIFEST_IMAGE_TAG:-0.2.0rc4-dev}
     ports:
       - "${WELLMANIFEST_WWW_HOST_PORT:-8088}:8080"
     depends_on:

@@ -90,8 +90,13 @@ where = ["src"]
 [tool.setuptools.package-data]
 wellmanifest = ["static/*", "resources/*.json", "generated/*.py"]
 
+[tool.wellmanifest]
+standard = "0.20.173"
+revision = "fc34cad792615dcd51cec54b410b653729afcf61"
+gate = "project/governance-check.sh"
+
 [tool.pytest.ini_options]
-addopts = "-q"
+addopts = "-q -p wellmanifest_governance"
 testpaths = ["tests"]
 asyncio_mode = "auto"
 
