@@ -53,7 +53,14 @@
           "lib/**",
           "packages/**",
           "test/**",
-          "tests/**"
+          "tests/**",
+          "crates/**",
+          "schemas/**",
+          "config/**",
+          "examples/**",
+          "www/**",
+          "SPEC.md",
+          "rust-toolchain.toml"
         ]
       },
       "governance": {
@@ -86,7 +93,8 @@
           "wellmanifest_governance.py",
           "worktree-guard.yaml",
           ".gitattributes",
-          ".github/workflows/new-project-branch-hygiene.yml"
+          ".github/workflows/new-project-branch-hygiene.yml",
+          ".github/PULL_REQUEST_TEMPLATE.md"
         ]
       },
       "infrastructure": {
@@ -95,7 +103,16 @@
           "compose*.yml",
           "compose*.yaml",
           "infra/**",
-          ".github/workflows/**"
+          ".github/workflows/**",
+          "docker/**",
+          ".dockerignore",
+          "Makefile",
+          "scripts/*.py",
+          "scripts/e2e*",
+          "scripts/verify.sh",
+          "scripts/package.sh",
+          "scripts/generate_proto.sh",
+          "scripts/todo2code-intent.sh"
         ]
       },
       "integration": {
@@ -121,7 +138,9 @@
           "events/**",
           "error/**",
           "models/**",
-          "proto/**"
+          "proto/**",
+          "RELEASE-NOTES.md",
+          "TEST-REPORT.md"
         ]
       },
       "interfaces": {
