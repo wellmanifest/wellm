@@ -1,0 +1,83 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-004",
+  "summary": "STD-01: schema inventory lock and compatibility rules",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-004/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "schemas/COMPATIBILITY.md",
+    "src/wellmanifest/schema_compat.py",
+    "tests/test_schema_compat.py",
+    "tests/fixtures/schema-compat.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "2b92285171399f3b3d3cb92255ac4c891bd20bd8",
+    "targetBranch": "main",
+    "outcome": "STD-01: the existing version registry is the pinned schema inventory; its exact-major/exact-hash classes become executable compatibility rules, and every registered schema has offline-validated compatibility fixtures with negative tests.",
+    "nonGoals": [
+      "Changing any schema, $id or the version-registry format (STD-02 owns identity/digest separation)",
+      "Wiring the revision check into ci.yml (infrastructure follow-up)",
+      "A parallel lock file beside config/version-registry.json"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 4,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 1,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Reuse config/version-registry.json (path, $id, contract, compatibility, sha256) as the schema lock; add wellmanifest.schema_compat with an offline schema registry, a structural breaking-change detector for exact-major schemas and a base-revision check; fixtures reference real consumer artifacts where they exist.",
+      "components": [
+        {
+          "name": "schemas",
+          "paths": [
+            "schemas/COMPATIBILITY.md",
+            "src/wellmanifest/schema_compat.py",
+            "tests/test_schema_compat.py",
+            "tests/fixtures/schema-compat.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "New module wellmanifest.schema_compat (local_registry, breaking_changes, check_against_revision, CLI python -m wellmanifest.schema_compat --base REV)"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request; base 2b92285171399f3b3d3cb92255ac4c891bd20bd8. No schema or registry bytes change."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_schema_compat.py",
+          "python -m wellmanifest.schema_compat --base 2b92285171399f3b3d3cb92255ac4c891bd20bd8",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Every registered schema has a valid offline fixture, negative mutations fail, packaged copies match, no breaking change against the accepted base, gate passes."
+      }
+    ]
+  }
+}

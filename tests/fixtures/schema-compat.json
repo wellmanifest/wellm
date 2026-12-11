@@ -1,0 +1,220 @@
+{
+  "schema": "wellm.schema-compat-fixtures/v1",
+  "note": "Every schema registered in config/version-registry.json must keep accepting these documents within its contract major. consumerArtifacts are tracked repository files produced or consumed by wellm; documents are minimal instances for schemas without a tracked artifact.",
+  "fixtures": {
+    "schemas/artifact-metadata.schema.json": {
+      "consumerArtifacts": [
+        "examples/governance/generated/diagnostics.json.wellm-meta.json",
+        "examples/governance/generated/intent.json.wellm-meta.json",
+        "examples/governance/generated/manifest.default.json.wellm-meta.json",
+        "examples/governance/generated/stack-profiles.json.wellm-meta.json"
+      ]
+    },
+    "schemas/contract.schema.json": {
+      "consumerArtifacts": [
+        "examples/uri-process/contract.aql.json"
+      ]
+    },
+    "schemas/conversion-report.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.conversion-report/v1",
+          "source_dialect": "x",
+          "source_semantic_sha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "equivalent": false,
+          "steps": [],
+          "preserved": [],
+          "discarded": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    "schemas/diagnostic.schema.json": {
+      "documents": [
+        {
+          "code": "WM-EXAMPLE",
+          "severity": "ERROR",
+          "message": "x"
+        }
+      ]
+    },
+    "schemas/digital-twin.schema.json": {
+      "consumerArtifacts": [
+        "examples/digital-twin/operations-operator.json"
+      ]
+    },
+    "schemas/env-contract.schema.json": {
+      "consumerArtifacts": [
+        "config/env-contract.json"
+      ]
+    },
+    "schemas/envelope.schema.json": {
+      "consumerArtifacts": [
+        "examples/cqrs-es/create-ticket.command.json"
+      ]
+    },
+    "schemas/execute-request.schema.json": {
+      "consumerArtifacts": [
+        "examples/uri-process/run-request.json"
+      ]
+    },
+    "schemas/governance-build-report.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.governance-build-report/v1",
+          "mode": "build",
+          "ok": false,
+          "project": "x",
+          "artifacts": [],
+          "policies": [],
+          "diagnostics": []
+        }
+      ]
+    },
+    "schemas/governance-project.schema.json": {
+      "consumerArtifacts": [
+        "examples/governance/wellm.project.yaml"
+      ]
+    },
+    "schemas/intent-format-analysis.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.intent-format-analysis/v1",
+          "id": "x",
+          "equivalent": false,
+          "representations": [],
+          "pairs": [],
+          "diagnostics": [],
+          "todo2code": {}
+        }
+      ]
+    },
+    "schemas/intent-format-project.schema.json": {
+      "consumerArtifacts": [
+        "examples/todo2code/intent-formats.wellm.yaml"
+      ]
+    },
+    "schemas/iot-device-config.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.iot-device-config/v1",
+          "deviceId": "x",
+          "protocol": "wellmanifest.protocol/v1",
+          "preferredFormats": [
+            "x"
+          ],
+          "telemetryUri": "iot://device/telemetry/command/ingest",
+          "sampleIntervalSeconds": 1,
+          "runtime": "runtime:firmware-thin@1"
+        }
+      ]
+    },
+    "schemas/iot-telemetry.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.iot-telemetry/v1",
+          "deviceId": "x",
+          "readings": {
+            "example": 0
+          }
+        }
+      ]
+    },
+    "schemas/llm-benchmark-report.schema.json": {
+      "consumerArtifacts": [
+        "examples/benchmark/expected/benchmark-report.json"
+      ]
+    },
+    "schemas/llm-benchmark.schema.json": {
+      "consumerArtifacts": [
+        "examples/benchmark/config.live.example.yaml",
+        "examples/benchmark/config.yaml"
+      ]
+    },
+    "schemas/projects.schema.json": {
+      "consumerArtifacts": [
+        "examples/plesk/projects.json"
+      ]
+    },
+    "schemas/publication-plan.schema.json": {
+      "documents": [
+        {
+          "id": "x",
+          "project_id": "x",
+          "deployment_ref": "x",
+          "source_ref": "x",
+          "source_dir": "x",
+          "entrypoint": "x",
+          "contract_ref": "x",
+          "connector": {},
+          "twin": {},
+          "allowed_uri_processes": [],
+          "required_gates": [],
+          "steps": []
+        }
+      ]
+    },
+    "schemas/publication-receipt.schema.json": {
+      "documents": [
+        {
+          "project_id": "x",
+          "manifest_hash": "x",
+          "mode": "dry-run",
+          "ok": false
+        }
+      ]
+    },
+    "schemas/semantic-diff.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.semantic-diff/v1",
+          "equivalent": false,
+          "leftDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "rightDigest": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "changes": []
+        }
+      ]
+    },
+    "schemas/situation-profile.schema.json": {
+      "consumerArtifacts": [
+        "examples/situation-profile/public-site.capability-inventory.json"
+      ]
+    },
+    "schemas/source-map.schema.json": {
+      "consumerArtifacts": [
+        "examples/governance/generated/diagnostics.json.wellm-map.json",
+        "examples/governance/generated/intent.json.wellm-map.json",
+        "examples/governance/generated/manifest.default.json.wellm-map.json",
+        "examples/governance/generated/stack-profiles.json.wellm-map.json"
+      ]
+    },
+    "schemas/status.schema.json": {
+      "consumerArtifacts": [
+        "examples/dialects/status.json"
+      ]
+    },
+    "schemas/todo2code-format-evidence.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.todo2code-format-evidence/v1",
+          "analysisId": "x",
+          "equivalent": false,
+          "semanticSha256": "sha256:0000000000000000000000000000000000000000000000000000000000000000",
+          "representations": [],
+          "pairs": [],
+          "diagnostics": [],
+          "todo2code": {
+            "epistemicClass": "fact",
+            "confidence": 0,
+            "suggestedSource": "configuration"
+          }
+        }
+      ]
+    },
+    "schemas/version-registry.schema.json": {
+      "consumerArtifacts": [
+        "config/version-registry.json"
+      ]
+    }
+  }
+}
