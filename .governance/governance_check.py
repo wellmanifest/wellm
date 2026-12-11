@@ -372,6 +372,39 @@ def safe_repo_path(root: Path, raw: str) -> Path:
     return candidate
 
 
+def checkout_content_digest(root: Path, path: Path) -> str:
+    """Digest the committed bytes of a working-tree file.
+
+    Windows checkouts (core.autocrlf or text=auto attributes) write CRLF for
+    blobs stored with LF. The managed digest contract covers committed
+    content, so the conversion is undone only when Git itself reports an LF
+    index blob and a CRLF working-tree file for exactly this path; any other
+    byte difference still changes the digest.
+    """
+    content = path.read_bytes()
+    if b"\r\n" not in content:
+        return content_digest(content)
+    try:
+        relative = path.resolve().relative_to(root.resolve()).as_posix()
+        report = git_output(root, ["ls-files", "--eol", "-z", "--", f":(literal){relative}"])
+    except (ValueError, OSError, subprocess.CalledProcessError):
+        return content_digest(content)
+    entries = [entry for entry in report.split(b"\0") if entry]
+    if len(entries) != 1 or b"\t" not in entries[0]:
+        return content_digest(content)
+    info, listed = entries[0].split(b"\t", 1)
+    if listed.decode("utf-8", "surrogateescape") != relative or info.split()[:2] != [b"i/lf", b"w/crlf"]:
+        return content_digest(content)
+    try:
+        # Git must see no change against the LF index blob, i.e. the CRLF
+        # bytes are its own checkout conversion rather than a local edit.
+        git_output(root, ["diff", "--quiet", "--no-ext-diff", "--no-textconv", "--",
+                          f":(literal){relative}"])
+    except (OSError, subprocess.CalledProcessError):
+        return content_digest(content)
+    return content_digest(content.replace(b"\r\n", b"\n"))
+
+
 def resolve_policy_dsl_dependency(root: Path) -> tuple[Path, dict[str, Any]]:
     """Resolve and byte-verify the reviewed Policy DSL runtime without network I/O."""
     managed_lock = root / POLICY_DSL_LOCK["installation"]["lockTargetPath"]
@@ -387,7 +420,7 @@ def resolve_policy_dsl_dependency(root: Path) -> tuple[Path, dict[str, Any]]:
         raise ValueError("Policy DSL lock differs from the reviewed closed dependency record")
     if not checker_path.is_file():
         raise ValueError("Policy DSL checker is missing")
-    actual = hashlib.sha256(checker_path.read_bytes()).hexdigest()
+    actual = checkout_content_digest(root, checker_path)
     expected = POLICY_DSL_LOCK["dependency"]["sourceSha256"]
     if actual != expected:
         raise ValueError(f"Policy DSL checker digest differs: expected={expected}, actual={actual}")
@@ -1723,7 +1756,7 @@ def check_managed_file(root: Path, raw_path: str, expected: str, report: Report)
     except ValueError as error:
         report.add("GOV-SYNC-001", str(error), "Use repository-relative managed paths.", [raw_path])
         return
-    actual = hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else None
+    actual = checkout_content_digest(root, path) if path.is_file() else None
     if actual != expected:
         report.add(
             "GOV-SYNC-001", f"Managed governance file digest differs: {raw_path}",
@@ -2114,6 +2147,38 @@ def repository_files(root: Path, changed: list[str]) -> list[str]:
     return sorted({*files, *changed} - {""})
 
 
+def check_unowned_repository_paths(
+    files: list[str],
+    workstreams: dict[str, Any],
+    governance_patterns: list[str],
+    report: Report,
+) -> None:
+    """Warn about repository paths no workstream owns.
+
+    In workstream mode every implementation change must be owned by the
+    ticket's workstream (GOV-WORKSTREAM-003), so a tracked path outside all
+    ownedPaths can never be changed by any ticket. Adopters inherit a default
+    map that does not know their layout; surface the gap before a ticket
+    discovers it as a hard stop.
+    """
+    owned = [
+        pattern
+        for workstream in workstreams.values() if isinstance(workstream, dict)
+        for pattern in workstream.get("ownedPaths", []) if isinstance(pattern, str)
+    ]
+    unowned = [
+        path for path in files
+        if not matches(path, governance_patterns) and not matches(path, owned)
+    ]
+    if unowned:
+        report.add(
+            "GOV-WORKSTREAM-005",
+            f"{len(unowned)} repository path(s) have no owning workstream; no ticket can change them.",
+            "Add the paths to a workstream's ownedPaths in the governance manifest through a governance ticket.",
+            unowned[:20], {"unownedCount": len(unowned)}, severity="warning",
+        )
+
+
 def valid_active_tickets(
     root: Path,
     config: dict[str, Any],
@@ -2425,7 +2490,7 @@ def initial_adoption_seed_paths(root: Path, base: str, revision: str,
             or lock.get("standard", {}).get("publicationStatus") != "published"):
         return set()
     base_path = safe_repo_path(root, ".governance/manifest.base.json")
-    if content_digest(base_path.read_bytes()) != lock.get("managedFiles", {}).get(
+    if checkout_content_digest(root, base_path) != lock.get("managedFiles", {}).get(
             ".governance/manifest.base.json"):
         return set()
     published = load_json(base_path)
@@ -2742,6 +2807,7 @@ def check_coordination(
         root, manifest, config, workstreams, governance_patterns, files,
         valid_active, verified_adoption_paths, report,
     )
+    check_unowned_repository_paths(files, workstreams, governance_patterns, report)
     if coordination["rejectActiveScopeOverlap"]:
         check_scope_overlaps(valid_active, files, governance_patterns, report)
 
@@ -4972,7 +5038,7 @@ def verify_adoption_transitions(root, base, changed, base_strategies, head_strat
             raise ValueError(f"target-owned transition must preserve an existing file: {raw_path}")
         if content_digest(base_content) != base_digest:
             raise ValueError(f"target-owned transition base hash differs: {raw_path}")
-        if content_digest(head_path.read_bytes()) != head_digest:
+        if checkout_content_digest(root, head_path) != head_digest:
             raise ValueError(f"target-owned transition head hash differs: {raw_path}")
         exempt.add(raw_path)
 
@@ -4997,7 +5063,7 @@ def verify_changed_managed_paths(
         if head_strategies.get(raw_path) != "managed":
             continue
         head_path = safe_repo_path(root, raw_path)
-        if not head_path.is_file() or content_digest(head_path.read_bytes()) != head_hashes[raw_path]:
+        if not head_path.is_file() or checkout_content_digest(root, head_path) != head_hashes[raw_path]:
             raise ValueError(f"head managed hash differs: {raw_path}")
         base_content = git_revision_file(root, base, raw_path)
         if not verify_managed_base(
