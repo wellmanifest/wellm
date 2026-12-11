@@ -1,0 +1,76 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-003",
+  "summary": "Fix conformance and compose e2e after native governance adoption",
+  "workstream": "infrastructure",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-003/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "compose.e2e.yml",
+    "scripts/verify.sh"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "1151e580d58e824cf0952735890705a0b118bfb1",
+    "targetBranch": "main",
+    "outcome": "Required checks conformance and compose pass again after native governance adoption: verify.sh syntax-checks bash scripts with bash, and the Git-less plesk/benchmark e2e image runs pytest without the governance plugin.",
+    "nonGoals": [
+      "Changing product code or test content",
+      "Weakening governance in CI pytest jobs"
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 20,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Pick the syntax checker from each script's shebang; override pytest addopts only inside the source-snapshot e2e image, where no Git checkout or gate exists.",
+      "components": [
+        {
+          "name": "infrastructure",
+          "paths": [
+            "scripts/verify.sh",
+            "compose.e2e.yml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request; base 1151e580d58e824cf0952735890705a0b118bfb1."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "sh scripts/verify.sh",
+          "docker compose -f compose.e2e.yml run --build --rm --no-deps plesk-benchmark-e2e",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "verify.sh and the plesk/benchmark e2e service pass; the gate passes."
+      }
+    ]
+  }
+}

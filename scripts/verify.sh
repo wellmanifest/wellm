@@ -56,7 +56,13 @@ for pattern in ('*.yaml', '*.yml'):
         list(yaml.safe_load_all(path.read_text(encoding='utf-8')))
 print('JSON/YAML fixtures: PASS')
 PY
+# Syntax-check each script with the interpreter its shebang names; the
+# adopted governance scripts (install-agent-hosts.sh, runtime.sh) are bash.
 for file in scripts/*.sh examples/**/*.sh; do
-  [ -f "$file" ] && sh -n "$file"
+  [ -f "$file" ] || continue
+  case "$(head -n 1 "$file")" in
+    *bash*) bash -n "$file" ;;
+    *) sh -n "$file" ;;
+  esac
 done
 printf '%s\n' 'verification: PASS'
