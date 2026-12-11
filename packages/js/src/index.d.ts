@@ -38,11 +38,32 @@ export interface Envelope<T = unknown> {
   payload: T;
   diagnostics: Diagnostic[];
   metadata: Record<string, unknown>;
+  effects?: OperationEffects | null;
+  error?: OperationError | null;
+  evidence?: EvidenceReference[];
 }
 
 export function canonicalizeData<T = unknown>(value: T, path?: string): T;
 export function canonicalJson(value: unknown): string;
 export function semanticDigest(value: unknown): Promise<string>;
+/** wellm-canonical-json/v1 text (schemas/IDENTITY.md); throws on values without an interoperable form. */
+export function canonicalJsonV1(value: unknown): string;
+/** Domain-tagged digest, identical to wellmanifest.identity.tagged_digest. */
+export function taggedDigest(kind: string, value: unknown): Promise<string>;
+/** STD-03 idempotency fingerprint over operation, contract_ref, schema_ref, payload and effects. */
+export function idempotencyFingerprint(envelope: Record<string, unknown>): Promise<string>;
+/** STD-03 semantic rule codes (WM-OP-003..008), sorted; empty when the envelope is valid. */
+export function operationViolations(envelope: Record<string, unknown>): string[];
+export type EffectClass = "none" | "read" | "write" | "external" | "irreversible";
+export interface OperationEffects { class: EffectClass; targets?: string[]; }
+export interface OperationError {
+  code: string;
+  category: "validation" | "authorization" | "not_found" | "conflict" | "idempotency_conflict" | "unsupported" | "unavailable" | "timeout" | "internal";
+  retryable: boolean;
+  message: string;
+  details?: Record<string, unknown>;
+}
+export interface EvidenceReference { role: "input" | "output" | "log" | "receipt" | "attestation"; uri: string; digest: string; media_type?: string; }
 export function matchesUriProcess(uri: string, scopes?: string[]): boolean;
 export function assertConcreteUri(uri: string): string;
 export function createEnvelope<T = unknown>(options: {
@@ -55,6 +76,8 @@ export function createEnvelope<T = unknown>(options: {
   runtime?: RuntimeTarget;
   id?: string;
   idempotencyKey?: string;
+  effects?: OperationEffects;
+  evidence?: EvidenceReference[];
   metadata?: Record<string, unknown>;
 }): Envelope<T>;
 

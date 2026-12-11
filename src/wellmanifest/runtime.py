@@ -25,6 +25,7 @@ from .models import (
     ValidationResponse,
 )
 from .negotiation import FormatNegotiator
+from .operation import IDEMPOTENCY_CONFLICT_CODE, local_fingerprint
 from .schema import SchemaValidator
 from .security import (
     AuthorizationError,
@@ -73,7 +74,7 @@ class WellManifestRuntime:
         default_contract_path = repository_contracts if repository_contracts.exists() else packaged_contracts
         self.contracts = contract_store or ContractStore(contract_path or default_contract_path)
         self.processes: dict[str, ProcessHandler] = {}
-        self._idempotency: dict[str, ExecuteResponse] = {}
+        self._idempotency: dict[str, tuple[str, ExecuteResponse]] = {}
         self._idempotency_lock = threading.Lock()
         self._register_builtin_processes()
 
@@ -223,11 +224,31 @@ class WellManifestRuntime:
             )
 
         idempotency_key = request.run_id or ""
+        fingerprint = local_fingerprint(
+            {"operation": uri, "contract_ref": request.contract_ref, "payload": request.payload}
+        )
         if idempotency_key:
             with self._idempotency_lock:
                 cached = self._idempotency.get(idempotency_key)
-                if cached is not None:
-                    return cached.model_copy(deep=True)
+            if cached is not None:
+                stored_fingerprint, stored = cached
+                if stored_fingerprint == fingerprint:
+                    return stored.model_copy(deep=True)
+                # SPEC §6: a reused key returns the established result or a conflict, never a new mutation.
+                return ExecuteResponse(
+                    ok=False,
+                    run_id=run_id,
+                    uri=uri,
+                    diagnostics=[
+                        Diagnostic(
+                            code=IDEMPOTENCY_CONFLICT_CODE,
+                            severity=Severity.ERROR,
+                            phase="execute",
+                            message="idempotency key was already used for a different request",
+                            details={"status": 409, "category": "idempotency_conflict", "fingerprint": fingerprint},
+                        )
+                    ],
+                )
 
         requested_event = self.events.append(
             "ProcessRequested",
@@ -292,7 +313,7 @@ class WellManifestRuntime:
             )
         if idempotency_key:
             with self._idempotency_lock:
-                self._idempotency[idempotency_key] = response.model_copy(deep=True)
+                self._idempotency.setdefault(idempotency_key, (fingerprint, response.model_copy(deep=True)))
         return response
 
     def exchange(self, envelope: Envelope | dict[str, Any]) -> Envelope:

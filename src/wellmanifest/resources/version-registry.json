@@ -427,7 +427,7 @@
       "version": "v1",
       "compatibility": "exact-major",
       "dialect": "json-schema@2020-12",
-      "sha256": "sha256:cfbc5246d3af0d353f067d827faa26cf744ee7e0257036f91e4f745997660ced"
+      "sha256": "sha256:6ff248b151244a04f686a16ddc45920740dd2825674604c36dd960694cee47fd"
     },
     {
       "path": "schemas/execute-request.schema.json",

@@ -91,6 +91,10 @@ class Envelope(BaseModel):
     payload: Any = Field(default_factory=dict)
     diagnostics: list[Diagnostic] = Field(default_factory=list)
     metadata: dict[str, Any] = Field(default_factory=dict)
+    # STD-03 operation members; rules in wellmanifest.operation.
+    effects: dict[str, Any] | None = None
+    error: dict[str, Any] | None = None
+    evidence: list[dict[str, Any]] = Field(default_factory=list)
 
 
 class ConversionRequest(BaseModel):

@@ -43,6 +43,98 @@ export async function semanticDigest(value) {
   return `sha256:${hex}`;
 }
 
+// wellm-canonical-json/v1 (schemas/IDENTITY.md): NFC, keys sorted by code point,
+// numbers limited to the range every JSON runtime prints identically.
+const CANONICAL_PROFILE = "wellm-canonical-json/v1";
+
+function compareCodePoints(left, right) {
+  const a = Array.from(left);
+  const b = Array.from(right);
+  for (let index = 0; index < Math.min(a.length, b.length); index += 1) {
+    const delta = a[index].codePointAt(0) - b[index].codePointAt(0);
+    if (delta !== 0) return delta;
+  }
+  return a.length - b.length;
+}
+
+function canonicalV1(value, path) {
+  if (value === null || typeof value === "boolean") return JSON.stringify(value);
+  if (typeof value === "string") return JSON.stringify(value.normalize("NFC"));
+  if (typeof value === "number") {
+    if (!Number.isFinite(value)) throw new Error(`wellmanifest_non_finite_number:${path}`);
+    if (Number.isInteger(value)) {
+      if (Math.abs(value) > Number.MAX_SAFE_INTEGER) throw new Error(`wellmanifest_unsafe_integer:${path}`);
+      return String(Object.is(value, -0) ? 0 : value);
+    }
+    const magnitude = Math.abs(value);
+    if (!(magnitude >= 1e-4 && magnitude < 1e16)) throw new Error(`wellmanifest_number_needs_exponent:${path}`);
+    return String(value);
+  }
+  if (Array.isArray(value)) return `[${value.map((item, index) => canonicalV1(item, `${path}/${index}`)).join(",")}]`;
+  if (value && typeof value === "object") {
+    const entries = new Map();
+    for (const originalKey of Object.keys(value)) {
+      const key = originalKey.normalize("NFC");
+      if (entries.has(key)) throw new Error(`wellmanifest_duplicate_normalized_key:${path}/${key}`);
+      entries.set(key, value[originalKey]);
+    }
+    const keys = Array.from(entries.keys()).sort(compareCodePoints);
+    // Serialized by hand: JSON.stringify would move integer-like keys first.
+    return `{${keys.map((key) => `${JSON.stringify(key)}:${canonicalV1(entries.get(key), `${path}/${key}`)}`).join(",")}}`;
+  }
+  throw new Error(`wellmanifest_json_incompatible:${path}`);
+}
+
+export function canonicalJsonV1(value) {
+  return canonicalV1(value, "$");
+}
+
+async function sha256Text(text) {
+  let subtle = globalThis.crypto?.subtle;
+  if (!subtle && typeof process !== "undefined" && process.versions?.node) {
+    const crypto = await import("node:crypto");
+    subtle = crypto.webcrypto.subtle;
+  }
+  if (!subtle) throw new Error("wellmanifest_crypto_subtle_not_available");
+  const digest = await subtle.digest("SHA-256", new TextEncoder().encode(text));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+export async function taggedDigest(kind, value) {
+  return `sha256:${await sha256Text(canonicalJsonV1({canonicalization: CANONICAL_PROFILE, kind, value}))}`;
+}
+
+// STD-03 operation rules; mirror of wellmanifest.operation (tests/fixtures/operation-vectors.json).
+const FINGERPRINT_FIELDS = ["operation", "contract_ref", "schema_ref", "payload", "effects"];
+const MUTATING_EFFECTS = new Set(["write", "external", "irreversible"]);
+const NON_RETRYABLE_CATEGORIES = new Set(["validation", "authorization", "idempotency_conflict", "unsupported"]);
+
+export async function idempotencyFingerprint(envelope) {
+  const request = {};
+  for (const field of FINGERPRINT_FIELDS) request[field] = envelope?.[field] ?? null;
+  return taggedDigest("operation-request", request);
+}
+
+export function operationViolations(envelope) {
+  const found = new Set();
+  const kind = envelope?.kind;
+  const effects = envelope?.effects && typeof envelope.effects === "object" ? envelope.effects : null;
+  const effectClass = effects ? effects.class : null;
+  if (MUTATING_EFFECTS.has(effectClass) && (kind !== "command" || !envelope.idempotency_key)) found.add("WM-OP-003");
+  if (kind === "query" && ![null, undefined, "none", "read"].includes(effectClass)) found.add("WM-OP-004");
+  const error = envelope?.error && typeof envelope.error === "object" ? envelope.error : null;
+  if (error) {
+    if (kind !== "result" && kind !== "diagnostic") found.add("WM-OP-005");
+    if (kind === "result" && envelope.payload !== null && envelope.payload !== undefined) found.add("WM-OP-006");
+    if (error.retryable === true && NON_RETRYABLE_CATEGORIES.has(error.category)) found.add("WM-OP-007");
+  }
+  if (Array.isArray(envelope?.evidence)) {
+    const uris = envelope.evidence.map((item) => item?.uri);
+    if (new Set(uris).size !== uris.length) found.add("WM-OP-008");
+  }
+  return Array.from(found).sort();
+}
+
 export function matchesUriProcess(uri, scopes = []) {
   const candidate = String(uri || "");
   return scopes.some((scope) => {
@@ -70,8 +162,10 @@ export function createEnvelope({
   id = globalThis.crypto?.randomUUID?.() || `wm-${Date.now()}-${Math.random().toString(16).slice(2)}`,
   idempotencyKey = "",
   metadata = {},
+  effects = null,
+  evidence = null,
 } = {}) {
-  return {
+  const envelope = {
     spec: "wellmanifest.protocol/v1",
     id,
     correlation_id: null,
@@ -94,6 +188,11 @@ export function createEnvelope({
     diagnostics: [],
     metadata,
   };
+  if (effects) envelope.effects = effects;
+  if (evidence) envelope.evidence = evidence;
+  const violations = operationViolations(envelope);
+  if (violations.length) throw new Error(`wellmanifest_operation_invalid:${violations.join(",")}`);
+  return envelope;
 }
 
 export class WellManifestClient {

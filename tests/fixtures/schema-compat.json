@@ -69,6 +69,96 @@
     "schemas/envelope.schema.json": {
       "consumerArtifacts": [
         "examples/cqrs-es/create-ticket.command.json"
+      ],
+      "documents": [
+        {
+          "spec": "wellmanifest.protocol/v1",
+          "id": "op-1",
+          "timestamp": "2026-12-11T12:00:00Z",
+          "kind": "command",
+          "operation": "plesk://host/site/domains/create",
+          "content_type": "application/wellmanifest+json",
+          "accept": [
+            "application/wellmanifest+json"
+          ],
+          "contract_ref": "contract:plesk-admin",
+          "idempotency_key": "create-example-org",
+          "runtime": {
+            "runtime_ref": "runtime:backend-python@1",
+            "environment": "backend",
+            "execution": "remote",
+            "resources": {}
+          },
+          "payload": {
+            "domain": "example.org",
+            "plan": "basic"
+          },
+          "effects": {
+            "class": "write",
+            "targets": [
+              "plesk://host/site/domains/example.org"
+            ]
+          }
+        },
+        {
+          "spec": "wellmanifest.protocol/v1",
+          "id": "op-1-r",
+          "timestamp": "2026-12-11T12:00:00Z",
+          "kind": "result",
+          "operation": "plesk://host/site/domains/create",
+          "content_type": "application/wellmanifest+json",
+          "accept": [
+            "application/wellmanifest+json"
+          ],
+          "contract_ref": "contract:plesk-admin",
+          "runtime": {
+            "runtime_ref": "runtime:backend-python@1",
+            "environment": "backend",
+            "execution": "remote",
+            "resources": {}
+          },
+          "payload": {
+            "created": true
+          },
+          "evidence": [
+            {
+              "role": "receipt",
+              "uri": "urtlog://wellm/run/op-1",
+              "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+            },
+            {
+              "role": "output",
+              "uri": "https://example.org/.well-known/site.json",
+              "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+              "media_type": "application/json"
+            }
+          ]
+        },
+        {
+          "spec": "wellmanifest.protocol/v1",
+          "id": "op-1-e",
+          "timestamp": "2026-12-11T12:00:00Z",
+          "kind": "result",
+          "operation": "plesk://host/site/domains/create",
+          "content_type": "application/wellmanifest+json",
+          "accept": [
+            "application/wellmanifest+json"
+          ],
+          "contract_ref": "contract:plesk-admin",
+          "runtime": {
+            "runtime_ref": "runtime:backend-python@1",
+            "environment": "backend",
+            "execution": "remote",
+            "resources": {}
+          },
+          "payload": null,
+          "error": {
+            "code": "WM-IDEMPOTENCY-409",
+            "category": "idempotency_conflict",
+            "retryable": false,
+            "message": "key reused for a different request"
+          }
+        }
       ]
     },
     "schemas/execute-request.schema.json": {
