@@ -1,7 +1,6 @@
 name: wellmanifest-e2e
 
 x-runtime: &runtime
-  image: wellmanifest/wellm:e2e
   build:
     context: .
     dockerfile: Dockerfile
@@ -19,7 +18,7 @@ services:
       - e2e-data:/data
 
   mqtt:
-    image: eclipse-mosquitto:2.0.21
+    image: eclipse-mosquitto:2.0.21@sha256:94f5a3d7deafa59fa3440d227ddad558f59d293c612138de841eec61bfa4d353
     command: ["mosquitto", "-c", "/mosquitto-no-auth.conf"]
     volumes:
       - ./docker/mosquitto.conf:/mosquitto-no-auth.conf:ro
@@ -59,7 +58,6 @@ services:
       retries: 30
 
   www:
-    image: wellmanifest/www:e2e
     build:
       context: .
       dockerfile: docker/www.Dockerfile
@@ -146,7 +144,7 @@ services:
     networks: [e2e]
 
   www-e2e:
-    image: curlimages/curl:8.12.1
+    image: curlimages/curl:8.12.1@sha256:94e9e444bcba979c2ea12e27ae39bee4cd10bc7041a472c4727a558e213744e6
     command: ["sh", "-ec", "curl -fsS http://www:8080/ | grep -q 'One manifest' && curl -fsS http://www:8080/v1/capabilities | grep -q 'wellmanifest.protocol/v1'"]
     depends_on:
       www:
@@ -154,7 +152,7 @@ services:
     networks: [e2e]
 
   e2e:
-    image: busybox:1.37.0
+    image: busybox:1.37.0@sha256:a7dbc319b1438115a207e11930dc4bb3e643dcb3ec0bdd694bb36cd8fad289ec
     command: ["sh", "-c", "echo 'wellmanifest docker e2e: PASS'"]
     depends_on:
       python-e2e: {condition: service_completed_successfully}

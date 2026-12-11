@@ -1,0 +1,143 @@
+{
+  "allowedPaths": [
+    "project/ticket-001/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/**",
+    ".githooks/**",
+    ".github/copilot-instructions.md",
+    ".github/workflows/new-project-governance.yml",
+    ".github/workflows/new-project-branch-hygiene.yml",
+    ".cursor/rules/**",
+    ".aider.conf.yml",
+    ".gitignore",
+    ".subactor/**",
+    "AGENTS.md",
+    "CLAUDE.md",
+    "GEMINI.md",
+    "project.sh",
+    "project.bat",
+    "project/**",
+    "scripts/install-agent-hosts.sh",
+    "scripts/runtime.sh",
+    "wellmanifest_governance.py",
+    "worktree-guard.yaml",
+    "pyproject.toml",
+    "Dockerfile",
+    "Dockerfile.e2e",
+    "compose.yml",
+    "compose.e2e.yml"
+  ],
+  "classification": {
+    "kind": "SERVICE",
+    "origin": "requested",
+    "priority": "P0"
+  },
+  "conflictsWith": [],
+  "delivery": {
+    "acceptedBaseSha": "80606c5b1297f53d2a3fe8eca4a10ae51f8124ec",
+    "architecture": {
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".governance/**",
+            ".githooks/**",
+            "project/**",
+            ".gitignore",
+            "project.sh",
+            "project.bat",
+            ".github/**",
+            ".cursor/**",
+            ".aider.conf.yml",
+            "AGENTS.md",
+            "CLAUDE.md",
+            "GEMINI.md",
+            "scripts/install-agent-hosts.sh",
+            "scripts/runtime.sh",
+            "wellmanifest_governance.py",
+            "worktree-guard.yaml",
+            "TODO.md",
+            ".subactor/**"
+          ]
+        },
+        {
+          "name": "packaging",
+          "paths": [
+            "pyproject.toml",
+            "Dockerfile",
+            "Dockerfile.e2e",
+            "compose.yml",
+            "compose.e2e.yml"
+          ]
+        }
+      ],
+      "dataChanges": [],
+      "decision": "Install the exact published managed payload with the pinned adopter in --bootstrap-native-adoption mode; the receipt-bound primary observation was withdrawn after the canonical worktree held identical bytes.",
+      "interfaceChanges": [],
+      "responsibilityChanges": false,
+      "rollback": "Revert the pull request; base 80606c5b1297f53d2a3fe8eca4a10ae51f8124ec has no native governance.",
+      "status": "accepted",
+      "ui": {
+        "evidence": [],
+        "impact": "none",
+        "states": []
+      }
+    },
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 15,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "complexity": "L",
+    "estimatedMinutes": 60,
+    "nonGoals": [
+      "Changing wellm product code",
+      "Removing or rewriting goal-written .governance/delivery-events.jsonl",
+      "Upgrading past the published 0.20.173 standard",
+      "Publishing container images"
+    ],
+    "outcome": "wellm carries the native wellmanifest/new-project 0.20.173 governance (fresh bootstrap, null-to-SHA atomic standard adoption), declares it in pyproject.toml with the pytest gate plugin, and pins every external container image by digest, so later tickets are allocated, leased and gated natively.",
+    "runtimeDependencies": [],
+    "standardAdoption": {
+      "fromRevision": null,
+      "sourceRepository": "wellmanifest/new-project",
+      "toRevision": "fc34cad792615dcd51cec54b410b653729afcf61"
+    },
+    "targetBranch": "main",
+    "validation": [
+      {
+        "commands": [
+          "python3 .governance/governance_check.py --root . --manifest .governance/manifest.json --lock .governance/manifest.lock.json --stack-profiles .governance/stack-profiles.json --actor ci --base 80606c5b1297f53d2a3fe8eca4a10ae51f8124ec --head HEAD"
+        ],
+        "criterion": "AC-01",
+        "evidence": "CI-mode range gate verifies every managed file against the pinned null-to-SHA standard adoption."
+      },
+      {
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "criterion": "AC-02",
+        "evidence": "Native allocation and local gate pass."
+      },
+      {
+        "commands": [
+          "wellman check"
+        ],
+        "criterion": "AC-03",
+        "evidence": "Run after merge; pre-existing PYTHON-DIST errors are tracked separately."
+      }
+    ]
+  },
+  "dependsOn": [],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "integrationTicket": null,
+  "schema": "new-project.intent/v3",
+  "stacks": [],
+  "summary": "Adopt native governance new-project 0.20.173",
+  "ticket": "ticket-001",
+  "workstream": "governance"
+}
