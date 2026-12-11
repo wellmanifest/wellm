@@ -10,6 +10,24 @@
         "examples/governance/generated/stack-profiles.json.wellm-meta.json"
       ]
     },
+    "schemas/contract-identity.schema.json": {
+      "documents": [
+        {
+          "schema": "wellm.contract-identity/v1",
+          "canonicalization": "wellm-canonical-json/v1",
+          "package": {
+            "name": "wellmanifest",
+            "version": "0.2.2"
+          },
+          "digests": {
+            "portable": "sha256:4605d60c615711a4a4b1887f682b8655657b9e3a571f13c0f09c2925e9b124e5",
+            "implementation": "sha256:b55d02cf84f715f5c6715bde9dd0aafe066914f7fe3155805734fc7e837c4d5d",
+            "package": "sha256:2fc843125ae5ad33a965cc227cea3aa840be933c2282f5db5ae7dd278c110868",
+            "binding": "sha256:cbaf863db5ce41c305dc3164b8885925ccdb5f1030084eafd5af5dd5856adf34"
+          }
+        }
+      ]
+    },
     "schemas/contract.schema.json": {
       "consumerArtifacts": [
         "examples/uri-process/contract.aql.json"
