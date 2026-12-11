@@ -141,6 +141,10 @@ services:
     build:
       context: .
       dockerfile: docker/plesk-benchmark-e2e.Dockerfile
+    # The image is a source snapshot without Git or the governance gate, so
+    # the pytest governance plugin from pyproject addopts is not loaded here;
+    # repository governance runs in the governance workflow and CI pytest jobs.
+    command: ["sh", "-ec", "python -m pytest -q -o addopts=-q tests/test_plesk.py tests/test_llmbench.py && wellm plesk-plan examples/plesk/projects.json --project obslugabiurowa-pl --source-ref workspace:obslugabiurowa-pl=examples/plesk/site/www --workspace-root . --to json >/tmp/plan.json && wellm benchmark-llm examples/benchmark/config.yaml --mock --output-dir /tmp/benchmark && test -s /tmp/benchmark/benchmark-report.json && echo 'plesk/benchmark e2e: PASS'"]
     networks: [e2e]
 
   www-e2e:
