@@ -95,15 +95,15 @@
     "nonGoals": [
       "Changing wellm product code",
       "Removing or rewriting goal-written .governance/delivery-events.jsonl",
-      "Upgrading past the published 0.20.173 standard",
+      "Upgrading past the published 0.20.174 standard",
       "Publishing container images"
     ],
-    "outcome": "wellm carries the native wellmanifest/new-project 0.20.173 governance (fresh bootstrap, null-to-SHA atomic standard adoption), declares it in pyproject.toml with the pytest gate plugin, and pins every external container image by digest, so later tickets are allocated, leased and gated natively.",
+    "outcome": "wellm carries the native wellmanifest/new-project 0.20.174 governance (fresh bootstrap, null-to-SHA atomic standard adoption), declares it in pyproject.toml with the pytest gate plugin, and pins every external container image by digest, so later tickets are allocated, leased and gated natively.",
     "runtimeDependencies": [],
     "standardAdoption": {
       "fromRevision": null,
       "sourceRepository": "wellmanifest/new-project",
-      "toRevision": "fc34cad792615dcd51cec54b410b653729afcf61"
+      "toRevision": "89569daf34fdbc75be01804d5a48cb0fc87a70a6"
     },
     "targetBranch": "main",
     "validation": [
@@ -137,7 +137,7 @@
   "integrationTicket": null,
   "schema": "new-project.intent/v3",
   "stacks": [],
-  "summary": "Adopt native governance new-project 0.20.173",
+  "summary": "Adopt native governance new-project 0.20.174",
   "ticket": "ticket-001",
   "workstream": "governance"
 }

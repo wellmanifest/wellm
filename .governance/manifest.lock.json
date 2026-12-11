@@ -28,7 +28,7 @@
     ".governance/controller_store_compaction.py": "5cad4e84d8fdd2d4998896eff708e9a89477861f5533adebee04d74c0ebcb953",
     ".governance/decision-record.schema.json": "9300b57ee9c1823adb1b2ddbf0eb86827b270c5ca030a91d69eefbf042e034a9",
     ".governance/decision_record.py": "7127229c4ccb9014fef225ddb94304d1e91f7e041fc7fd7d36fcb568d66c4245",
-    ".governance/diagnostics.json": "b6781acba2a375ea0909cc339949d4a26e0f675f08a6e3a6874bc3fe99c4bac0",
+    ".governance/diagnostics.json": "98f0d44a81daf1f4cfa540a1ee136d577ea4896f3d0b987590f177a76447e975",
     ".governance/diagnostics.schema.json": "5c28e6a54319d106c234e63e1f65933533b5bfd5cdf6509a17b28362b56f86e1",
     ".governance/docs/BRANCH_INTENT_RECONCILIATION.md": "d17163b016e1ad8cf97408d528bf5a6443e931ea694e97191abc7c1e50586c3b",
     ".governance/docs/LOCAL_CI_PUBLICATION.md": "001ba246f985ab10d0e4bb70ca18b45a9f3c80b5af70718ec30f6dfecd54bff8",
@@ -57,13 +57,13 @@
     ".governance/error/GOV-WORKTREE-OVERLAP.md": "65a2533f13e63d6ebeeb63c07adc0794ea9e04075a91e873eff2d79910239b0e",
     ".governance/error/README.md": "e8486dd29f52ca3fee96ed6881a62c38141864cde5aa1adea2b16d22b2feefaa",
     ".governance/generate_required_checks.py": "d6c188a1628b1e8b9b884b824d566f0a5fa9d02d0e480339e4d46e2cdcc6dc51",
-    ".governance/governance_check.py": "508f3a477fe385beb717658a96868b486509e864f75b34f6dcef0d18404196b5",
+    ".governance/governance_check.py": "01ff7f9527b045b0166f20f123d2543602dbc8920fea05e6082d1f00147443f9",
     ".governance/idle_takeover.py": "093049c38adad69bff5a85ba895b0765ecc308763dc88ba8ccfa2fc77c797d76",
     ".governance/intent.schema.json": "b0a75ee7b580425fd453a0bb93bfbd442930dadec625aef48bebae18e8e963a9",
     ".governance/legacy_terminal_retirement.py": "835473ce9025ae64448f98eeddb7a4ae481fb12cd6ef82f86b4773812c951ce1",
     ".governance/lock.schema.json": "ad80c98f800a4a3310870336dcdaf0aa689cc4988f71084d25d76bea2df1242f",
     ".governance/managed-copies.json": "e2037c92653ae0c7c886c48cd9ffa22034240cd25391732504ee6c8467db19da",
-    ".governance/manifest.base.json": "8963b04f6388c62d9212994bed6373557bfe14bd11feb616b5a32819c2443fa2",
+    ".governance/manifest.base.json": "dc21b3b77f50b19f737276f9dd1ececf14c5dbd0b4f2ee8e41d041a8254a42f0",
     ".governance/manifest.schema.json": "2194aa771caa7d84d2f4b5b8bdd5b7c06182ffcd0cb910a86a8228326967a9da",
     ".governance/owner_handoff.py": "3eb6d07b96106e8c6042a815a6133bf24aba510dc7b84cb476f6a453241e31d3",
     ".governance/package-manifest.json": "c91678fc16a5aa8a38636df39eb190ce102614a8614ea5dea5172e2187117fae",
@@ -127,7 +127,7 @@
     "project/readme.sh": "21474eb3aafc34b36eed596e785c5e2bb4fefed0b13c2bd2e617f3269ec3fe9a",
     "scripts/install-agent-hosts.sh": "380e0e7eebffaa1c8d17f5a53afb0cbd02960eb6f6478bf1736664f6080033b6",
     "scripts/runtime.sh": "057d6b06de069f57abfdcad8e53c784c651bab7787c7a30053c8243aca8a5c34",
-    "wellmanifest_governance.py": "2c63a4af5b2b92c37df27a5d2d1c5644bfbb216133d858f85701555c64c6b8cf",
+    "wellmanifest_governance.py": "5fac3b3582ebe1f8c2588c88f0502b32cbf849d4edf7efc560d40469a1fa5497",
     "worktree-guard.yaml": "8533a7c03a121a6df68b89cab212187313ffb0720aaf457941439148a25c3345"
   },
   "schema": "new-project.lock/v1",
@@ -135,7 +135,7 @@
     "id": "wellmanifest/new-project",
     "publicationStatus": "published",
     "sourceRepository": "wellmanifest/new-project",
-    "sourceRevision": "fc34cad792615dcd51cec54b410b653729afcf61",
-    "version": "0.20.173"
+    "sourceRevision": "89569daf34fdbc75be01804d5a48cb0fc87a70a6",
+    "version": "0.20.174"
   }
 }
