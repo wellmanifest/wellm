@@ -1,0 +1,91 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Upgrade governance to new-project 0.20.174 and map every path to a workstream",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-002/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/**",
+    "wellmanifest_governance.py",
+    "pyproject.toml"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "040178faacd9c1e2713904c5810e7a09435a4dd1",
+    "targetBranch": "main",
+    "outcome": "wellm runs new-project 0.20.174 (Windows CRLF-tolerant managed digests, push-run pytest base, GOV-WORKSTREAM-005) and every tracked path has an owning workstream, so later tickets can change crates/, schemas/, examples/, docker/ and scripts/.",
+    "nonGoals": [
+      "Changing wellm product code",
+      "Fixing scripts/verify.sh or e2e images (infrastructure follow-up)",
+      "Publishing container images"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 45,
+    "budgets": {
+      "maxImplementationFiles": 9,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "standardAdoption": {
+      "fromRevision": "fc34cad792615dcd51cec54b410b653729afcf61",
+      "sourceRepository": "wellmanifest/new-project",
+      "toRevision": "89569daf34fdbc75be01804d5a48cb0fc87a70a6"
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Upgrade with the pinned published adopter (create_adoption_lock --upgrade) and extend the target-owned workstream map; no managed byte is hand-edited.",
+      "components": [
+        {
+          "name": "governance",
+          "paths": [
+            ".governance/**",
+            "wellmanifest_governance.py",
+            "project/**",
+            "TODO.md"
+          ]
+        },
+        {
+          "name": "packaging",
+          "paths": [
+            "pyproject.toml"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request; base 040178faacd9c1e2713904c5810e7a09435a4dd1 carries 0.20.173."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python3 .governance/governance_check.py --root . --actor ci --base 040178faacd9c1e2713904c5810e7a09435a4dd1 --head HEAD",
+          "./project/governance-check.sh",
+          "python3 -m pytest -q"
+        ],
+        "evidence": "CI-mode range gate verifies the fc34cad->89569daf atomic upgrade; local gate and pytest pass."
+      }
+    ]
+  }
+}
