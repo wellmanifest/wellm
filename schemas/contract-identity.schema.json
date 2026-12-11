@@ -1,0 +1,68 @@
+{
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "$id": "https://wellmanifest.org/schemas/contract-identity.schema.json",
+    "title": "WellManifest separated contract identity",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+        "schema",
+        "canonicalization",
+        "package",
+        "digests"
+    ],
+    "properties": {
+        "schema": {
+            "const": "wellm.contract-identity/v1"
+        },
+        "canonicalization": {
+            "const": "wellm-canonical-json/v1"
+        },
+        "package": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "name",
+                "version"
+            ],
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "version": {
+                    "type": "string",
+                    "minLength": 1
+                }
+            }
+        },
+        "digests": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+                "portable",
+                "implementation",
+                "package"
+            ],
+            "properties": {
+                "portable": {
+                    "$ref": "#/$defs/digest"
+                },
+                "implementation": {
+                    "$ref": "#/$defs/digest"
+                },
+                "package": {
+                    "$ref": "#/$defs/digest"
+                },
+                "binding": {
+                    "$ref": "#/$defs/digest"
+                }
+            }
+        }
+    },
+    "$defs": {
+        "digest": {
+            "type": "string",
+            "pattern": "^sha256:[0-9a-f]{64}$"
+        }
+    }
+}

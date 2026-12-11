@@ -1,0 +1,92 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-005",
+  "summary": "STD-02 portable contract, implementation, package and host binding digests",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-005/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "config/version-registry.json",
+    "schemas/IDENTITY.md",
+    "schemas/contract-identity.schema.json",
+    "src/wellmanifest/identity.py",
+    "src/wellmanifest/resources/version-registry.json",
+    "tests/fixtures/identity-vectors.json",
+    "tests/fixtures/schema-compat.json",
+    "tests/test_identity.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "2230f2ddc51bf2b706990fded80c815e7a13e5cd",
+    "targetBranch": "main",
+    "outcome": "STD-02: one capability has separate portable, implementation, package and host binding digests over a documented canonical serialization; the same source on two hosts keeps its portable identity while the binding differs.",
+    "nonGoals": [
+      "Changing existing $id values or artifact-metadata digests",
+      "Cross-language implementations of the canonical form (STD-03 golden vectors reuse these)",
+      "DockURI process identity (DOCK-01)"
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 60,
+    "budgets": {
+      "maxImplementationFiles": 8,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Add wellmanifest.identity on top of the existing NFC/sorted-key normalization: domain-tagged digests per layer, portability and secret refusals, LF-normalized text hashing; publish wellm.contract-identity/v1 and register it in the version registry.",
+      "components": [
+        {
+          "name": "identity",
+          "paths": [
+            "config/version-registry.json",
+            "schemas/IDENTITY.md",
+            "schemas/contract-identity.schema.json",
+            "src/wellmanifest/identity.py",
+            "src/wellmanifest/resources/version-registry.json",
+            "tests/fixtures/identity-vectors.json",
+            "tests/fixtures/schema-compat.json",
+            "tests/test_identity.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "New module and CLI wellmanifest.identity",
+        "New schema wellm.contract-identity/v1 (registered in the generated version registry)"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request; base 2230f2ddc51bf2b706990fded80c815e7a13e5cd. Existing digests and schemas are unchanged."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_identity.py tests/test_schema_compat.py",
+          "python -m wellmanifest versions --check",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Two-host test: portable, implementation and package digests equal across paths and CRLF, binding differs; golden vectors and refusals pass; registry in sync; gate passes."
+      }
+    ]
+  }
+}

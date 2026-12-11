@@ -367,6 +367,15 @@
       "sha256": "sha256:c7954f6b4d870fa748cb30cbb4533caeb58153ba65042194e8035b6e2324cd1d"
     },
     {
+      "path": "schemas/contract-identity.schema.json",
+      "id": "https://wellmanifest.org/schemas/contract-identity.schema.json",
+      "contract": "wellm.contract-identity/v1",
+      "version": "v1",
+      "compatibility": "exact-major",
+      "dialect": "json-schema@2020-12",
+      "sha256": "sha256:4320eb12bed4025aab32f8eb5231fc5fe4277482c2a51d4cd88718e68b1a7bb4"
+    },
+    {
       "path": "schemas/contract.schema.json",
       "id": "https://wellmanifest.org/schemas/contract.schema.json",
       "contract": "wellmanifest.contract/v1",

@@ -1,0 +1,114 @@
+{
+  "schema": "wellm.identity-vectors/v1",
+  "canonicalization": "wellm-canonical-json/v1",
+  "note": "canonical is the exact UTF-8 text; sha256 is the plain SHA-256 of those bytes (no domain tag). Other implementations must reproduce both.",
+  "canonical": [
+    {
+      "name": "key order and whitespace",
+      "input": {
+        "b": 1,
+        "a": [
+          true,
+          null,
+          "x"
+        ]
+      },
+      "canonical": "{\"a\":[true,null,\"x\"],\"b\":1}",
+      "sha256": "54a65415ad370228851a1da4b31b6fd42dc58b19a50d35cae759325f7388ce64"
+    },
+    {
+      "name": "NFC strings and keys",
+      "input": {
+        "café": "é"
+      },
+      "canonical": "{\"café\":\"é\"}",
+      "sha256": "73e57543610f061827b4bfe9aa262a14178dd9e6ff4482c718ed08fc7d6b4827"
+    },
+    {
+      "name": "non-ASCII stays UTF-8",
+      "input": {
+        "pl": "zażółć"
+      },
+      "canonical": "{\"pl\":\"zażółć\"}",
+      "sha256": "70911ae7738ce84c464a75fb11517052cd0b31b2b7b4e3922761db063836c4ca"
+    },
+    {
+      "name": "integral float and negative zero",
+      "input": {
+        "a": 1.0,
+        "b": -0.0,
+        "c": 0.5
+      },
+      "canonical": "{\"a\":1,\"b\":0,\"c\":0.5}",
+      "sha256": "c6a3771b7f884fe4e952654817e5650165ba5f23263383c079c33e857654081e"
+    },
+    {
+      "name": "code point key order",
+      "input": {
+        "é": 1,
+        "z": 2,
+        "Z": 3
+      },
+      "canonical": "{\"Z\":3,\"z\":2,\"é\":1}",
+      "sha256": "e98731a9e65b2b5ae6c890d8f7f29495d78f77a57af65ccee140f13869e7efb1"
+    },
+    {
+      "name": "nested",
+      "input": {
+        "o": {
+          "y": [],
+          "x": {}
+        }
+      },
+      "canonical": "{\"o\":{\"x\":{},\"y\":[]}}",
+      "sha256": "3671400cda170c9521e39fd2ed897f2b8ec05c237415022b9405823774e582a9"
+    },
+    {
+      "name": "max safe integer",
+      "input": {
+        "n": 9007199254740991
+      },
+      "canonical": "{\"n\":9007199254740991}",
+      "sha256": "e1da48c6a6089f06ecb4e0a2259e658e3786b2420f52baccdf929ec6460d7b41"
+    }
+  ],
+  "refused": [
+    {
+      "name": "integer above 2^53-1",
+      "input": {
+        "n": 9007199254740992
+      }
+    },
+    {
+      "name": "float needing an exponent",
+      "input": {
+        "n": 1e-07
+      }
+    },
+    {
+      "name": "large float needing an exponent",
+      "input": {
+        "n": 1.5e+20
+      }
+    },
+    {
+      "name": "Unicode normalization creates duplicate key",
+      "input": {
+        "é": 1,
+        "é": 2
+      }
+    }
+  ],
+  "tagged": [
+    {
+      "name": "portable contract domain tag",
+      "kind": "portable-contract",
+      "input": {
+        "schema": "wellmanifest.contract/v1",
+        "id": "contract:x"
+      },
+      "canonical": "{\"canonicalization\":\"wellm-canonical-json/v1\",\"kind\":\"portable-contract\",\"value\":{\"id\":\"contract:x\",\"schema\":\"wellmanifest.contract/v1\"}}",
+      "digest": "sha256:998da96587de6768b1f114e0e4d20cede8d5047eb05e1cde8e2e825f549ab99f"
+    }
+  ]
+}
