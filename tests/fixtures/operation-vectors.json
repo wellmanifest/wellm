@@ -1,0 +1,845 @@
+{
+  "schema": "wellm.operation-vectors/v1",
+  "canonicalization": "wellm-canonical-json/v1",
+  "note": "Golden vectors for STD-03. Python (wellmanifest.operation) and JS (packages/js) must reproduce canonical text, fingerprints and semantic violation codes. schemaValid=false envelopes are rejected by schemas/envelope.schema.json (WM-OP-001) for the reason in schemaError.",
+  "canonical": [
+    {
+      "name": "numeric-looking keys sort as strings",
+      "input": {
+        "10": 1,
+        "9": 2,
+        "a": 3
+      },
+      "canonical": "{\"10\":1,\"9\":2,\"a\":3}",
+      "sha256": "d6e62753b8541dd53e8db28349f1b082a93958576574f1b34b4fd86fbbd78916"
+    },
+    {
+      "name": "escapes",
+      "input": {
+        "s": "a\"b\\c\n\t\u0001/"
+      },
+      "canonical": "{\"s\":\"a\\\"b\\\\c\\n\\t\\u0001/\"}",
+      "sha256": "9e4cf397b65dafb4a31046199cb2340c625fe14b69ea778536f61e992026056e"
+    },
+    {
+      "name": "astral key ordered by code point, not UTF-16",
+      "input": {
+        "😀": 2,
+        "～": 1
+      },
+      "canonical": "{\"～\":1,\"😀\":2}",
+      "sha256": "5b193f2083e51ba1638f64eec3345f3112c630633cdd63740c16c9565d2069d9"
+    },
+    {
+      "name": "float in interoperable range",
+      "input": {
+        "x": 1234567.125,
+        "y": 0.0001,
+        "z": -2.5
+      },
+      "canonical": "{\"x\":1234567.125,\"y\":0.0001,\"z\":-2.5}",
+      "sha256": "9356183ceb7cc3b57110e771831efa0677e457c4ea10140945098e6533bdcfb4"
+    }
+  ],
+  "fingerprints": [
+    {
+      "name": "command with write effect",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        }
+      },
+      "fingerprint": "sha256:1fa4d5cb81455c449b433b5308954c1b62f4aed124d5a9c97903dec65271351a"
+    },
+    {
+      "name": "transport identity is excluded (id, timestamp, idempotency_key, accept, runtime)",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-2",
+        "timestamp": "2027-01-01T00:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/yaml"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "other-key",
+        "runtime": {
+          "runtime_ref": "runtime:rpi-edge@1",
+          "environment": "rpi",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        }
+      },
+      "fingerprint": "sha256:1fa4d5cb81455c449b433b5308954c1b62f4aed124d5a9c97903dec65271351a"
+    },
+    {
+      "name": "payload key order is excluded",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "plan": "basic",
+          "domain": "example.org"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        }
+      },
+      "fingerprint": "sha256:1fa4d5cb81455c449b433b5308954c1b62f4aed124d5a9c97903dec65271351a"
+    },
+    {
+      "name": "different payload",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "pro"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        }
+      },
+      "fingerprint": "sha256:05eae1dda6af5b0ed42f0c6488c6246acab2b1d4c98961c52775fa9e9f2a9daf"
+    },
+    {
+      "name": "different effects",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "irreversible",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        }
+      },
+      "fingerprint": "sha256:c7f5f19c00370d7e03a4bd549fbb789cb32c96e8ab32625c650f4093f39a6bb3"
+    },
+    {
+      "name": "absent and null members are equal",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "query",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {},
+        "effects": null
+      },
+      "fingerprint": "sha256:8262257513be3ec6fee2ff4c3722cdfece70188bbef204cf9ce0b7622dea6084"
+    }
+  ],
+  "envelopes": [
+    {
+      "name": "command with write effect and idempotency key",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": []
+    },
+    {
+      "name": "query with read effect",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "query",
+        "operation": "plesk://host/site/domains/list",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {},
+        "effects": {
+          "class": "read"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": []
+    },
+    {
+      "name": "result with evidence",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1-r",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "created": true
+        },
+        "evidence": [
+          {
+            "role": "receipt",
+            "uri": "urtlog://wellm/run/op-1",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "role": "output",
+            "uri": "https://example.org/.well-known/site.json",
+            "digest": "sha256:bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+            "media_type": "application/json"
+          }
+        ]
+      },
+      "schemaValid": true,
+      "semanticViolations": []
+    },
+    {
+      "name": "result with typed error and null payload",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1-e",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": null,
+        "error": {
+          "code": "WM-IDEMPOTENCY-409",
+          "category": "idempotency_conflict",
+          "retryable": false,
+          "message": "key reused for a different request"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": []
+    },
+    {
+      "name": "event without operation members",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "event",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": []
+    },
+    {
+      "name": "write effect without idempotency key",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": [
+        "WM-OP-003"
+      ]
+    },
+    {
+      "name": "irreversible effect on an event",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "event",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "irreversible"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": [
+        "WM-OP-003"
+      ]
+    },
+    {
+      "name": "query declaring an external effect",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "query",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "external"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": [
+        "WM-OP-003",
+        "WM-OP-004"
+      ]
+    },
+    {
+      "name": "error on a command",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/example.org"
+          ]
+        },
+        "error": {
+          "code": "WM-RUNTIME-500",
+          "category": "internal",
+          "retryable": false,
+          "message": "x"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": [
+        "WM-OP-005"
+      ]
+    },
+    {
+      "name": "result with error and payload",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "partial": true
+        },
+        "error": {
+          "code": "WM-IDEMPOTENCY-409",
+          "category": "idempotency_conflict",
+          "retryable": false,
+          "message": "key reused for a different request"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": [
+        "WM-OP-006"
+      ]
+    },
+    {
+      "name": "validation error marked retryable",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "diagnostic",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "error": {
+          "code": "WM-OP-001",
+          "category": "validation",
+          "retryable": true,
+          "message": "bad"
+        }
+      },
+      "schemaValid": true,
+      "semanticViolations": [
+        "WM-OP-007"
+      ]
+    },
+    {
+      "name": "duplicate evidence URI",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "evidence": [
+          {
+            "role": "receipt",
+            "uri": "urtlog://wellm/run/op-1",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          },
+          {
+            "role": "log",
+            "uri": "urtlog://wellm/run/op-1",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "schemaValid": true,
+      "semanticViolations": [
+        "WM-OP-008"
+      ]
+    },
+    {
+      "name": "unknown effect class",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "delete"
+        }
+      },
+      "schemaValid": false,
+      "semanticViolations": [],
+      "schemaError": "effects"
+    },
+    {
+      "name": "evidence without digest",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "evidence": [
+          {
+            "role": "log",
+            "uri": "urtlog://wellm/run/op-1"
+          }
+        ]
+      },
+      "schemaValid": false,
+      "semanticViolations": [],
+      "schemaError": "evidence"
+    },
+    {
+      "name": "evidence URI with wildcard",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "evidence": [
+          {
+            "role": "log",
+            "uri": "urtlog://wellm/run/*",
+            "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+          }
+        ]
+      },
+      "schemaValid": false,
+      "semanticViolations": [],
+      "schemaError": "evidence"
+    },
+    {
+      "name": "error code outside the WM/GOV namespace",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": null,
+        "error": {
+          "code": "E500",
+          "category": "idempotency_conflict",
+          "retryable": false,
+          "message": "key reused for a different request"
+        }
+      },
+      "schemaValid": false,
+      "semanticViolations": [],
+      "schemaError": "error"
+    },
+    {
+      "name": "unknown error category",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "result",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": null,
+        "error": {
+          "code": "WM-IDEMPOTENCY-409",
+          "category": "fatal",
+          "retryable": false,
+          "message": "key reused for a different request"
+        }
+      },
+      "schemaValid": false,
+      "semanticViolations": [],
+      "schemaError": "error"
+    },
+    {
+      "name": "effect target with wildcard",
+      "envelope": {
+        "spec": "wellmanifest.protocol/v1",
+        "id": "op-1",
+        "timestamp": "2026-12-11T12:00:00Z",
+        "kind": "command",
+        "operation": "plesk://host/site/domains/create",
+        "content_type": "application/wellmanifest+json",
+        "accept": [
+          "application/wellmanifest+json"
+        ],
+        "contract_ref": "contract:plesk-admin",
+        "idempotency_key": "create-example-org",
+        "runtime": {
+          "runtime_ref": "runtime:backend-python@1",
+          "environment": "backend",
+          "execution": "remote",
+          "resources": {}
+        },
+        "payload": {
+          "domain": "example.org",
+          "plan": "basic"
+        },
+        "effects": {
+          "class": "write",
+          "targets": [
+            "plesk://host/site/domains/*"
+          ]
+        }
+      },
+      "schemaValid": false,
+      "semanticViolations": [],
+      "schemaError": "effects"
+    }
+  ]
+}

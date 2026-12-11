@@ -1,0 +1,109 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-006",
+  "summary": "STD-03 operation envelope typed errors effects idempotency evidence",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P0",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-006/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "SPEC.md",
+    "config/version-registry.json",
+    "packages/js/src/index.d.ts",
+    "packages/js/src/index.js",
+    "packages/js/test/operation.test.js",
+    "schemas/envelope.schema.json",
+    "src/wellmanifest/models.py",
+    "src/wellmanifest/operation.py",
+    "src/wellmanifest/resources/version-registry.json",
+    "src/wellmanifest/runtime.py",
+    "tests/fixtures/operation-vectors.json",
+    "tests/fixtures/schema-compat.json",
+    "tests/test_operation.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "08395ced74856a65e85cd027873ec0726ff964cc",
+    "targetBranch": "main",
+    "outcome": "STD-03: the existing protocol/v1 envelope carries typed errors, effects and evidence references with shared semantic rules; the idempotency fingerprint is portable; Python and JS reproduce the same golden vectors; the runtime refuses a reused idempotency key for a different request.",
+    "nonGoals": [
+      "A new envelope contract or major (the existing protocol/v1 is extended additively)",
+      "Rust crate support for the new members (serde ignores them today)",
+      "Result references in semantic-v1 (DockURI DAG contract owns them)"
+    ],
+    "complexity": "L",
+    "estimatedMinutes": 120,
+    "budgets": {
+      "maxImplementationFiles": 13,
+      "maxAffectedComponents": 2,
+      "maxPublicInterfaceChanges": 3,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Extend schemas/envelope.schema.json with optional effects, error and evidence (exact-major additive, checked by schema_compat); put the rules in wellmanifest.operation and mirror them in packages/js with wellm-canonical-json/v1; fix runtime idempotency to compare request fingerprints (SPEC \u00a76).",
+      "components": [
+        {
+          "name": "protocol",
+          "paths": [
+            "SPEC.md",
+            "config/version-registry.json",
+            "schemas/envelope.schema.json",
+            "src/wellmanifest/models.py",
+            "src/wellmanifest/operation.py",
+            "src/wellmanifest/resources/version-registry.json",
+            "src/wellmanifest/runtime.py",
+            "tests/fixtures/operation-vectors.json",
+            "tests/fixtures/schema-compat.json",
+            "tests/test_operation.py"
+          ]
+        },
+        {
+          "name": "js-sdk",
+          "paths": [
+            "packages/js/src/index.d.ts",
+            "packages/js/src/index.js",
+            "packages/js/test/operation.test.js"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [
+        "envelope.schema.json optional members effects, error, evidence",
+        "Python module wellmanifest.operation",
+        "JS exports canonicalJsonV1, taggedDigest, idempotencyFingerprint, operationViolations; createEnvelope effects/evidence"
+      ],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the pull request; base 08395ced74856a65e85cd027873ec0726ff964cc. Older envelopes stay valid; the only behaviour change is WM-IDEMPOTENCY-409 for a reused key with a different request."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "python -m pytest -q tests/test_operation.py tests/test_runtime.py tests/test_schema_compat.py",
+          "cd packages/js && npm test",
+          "python -m wellmanifest.schema_compat --base 08395ced74856a65e85cd027873ec0726ff964cc",
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Python and JS reproduce identical canonical text, fingerprints and violation codes from the golden vectors; negative vectors fail for the intended reason; envelope change is non-breaking; gate passes."
+      }
+    ]
+  }
+}

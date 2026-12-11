@@ -21,7 +21,10 @@
     "runtime": {"$ref": "#/$defs/runtime"},
     "payload": true,
     "diagnostics": {"type": "array", "items": {"$ref": "diagnostic.schema.json"}},
-    "metadata": {"type": "object"}
+    "metadata": {"type": "object"},
+    "effects": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/effects"}]},
+    "error": {"anyOf": [{"type": "null"}, {"$ref": "#/$defs/error"}]},
+    "evidence": {"type": "array", "items": {"$ref": "#/$defs/evidence"}}
   },
   "$defs": {
     "runtime": {
@@ -33,6 +36,38 @@
         "environment": {"enum": ["frontend", "backend", "firmware", "rpi", "iot", "digital-twin", "server", "remote"]},
         "execution": {"enum": ["local", "remote", "auto"]},
         "resources": {"type": "object"}
+      }
+    },
+    "effects": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["class"],
+      "properties": {
+        "class": {"enum": ["none", "read", "write", "external", "irreversible"]},
+        "targets": {"type": "array", "items": {"type": "string", "pattern": "^[a-z][a-z0-9+.-]*://[^\\s*]+$"}, "uniqueItems": true}
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["code", "category", "retryable", "message"],
+      "properties": {
+        "code": {"type": "string", "pattern": "^(WM|GOV)-[A-Z0-9-]+$"},
+        "category": {"enum": ["validation", "authorization", "not_found", "conflict", "idempotency_conflict", "unsupported", "unavailable", "timeout", "internal"]},
+        "retryable": {"type": "boolean"},
+        "message": {"type": "string", "minLength": 1},
+        "details": {"type": "object"}
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["role", "uri", "digest"],
+      "properties": {
+        "role": {"enum": ["input", "output", "log", "receipt", "attestation"]},
+        "uri": {"type": "string", "pattern": "^[a-z][a-z0-9+.-]*://[^\\s*]+$"},
+        "digest": {"type": "string", "pattern": "^sha256:[0-9a-f]{64}$"},
+        "media_type": {"type": "string", "minLength": 1}
       }
     }
   }

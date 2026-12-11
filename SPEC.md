@@ -57,6 +57,44 @@ Commands and executions SHOULD append requested and terminal events with
 correlation and causation identifiers. Reusing an idempotency key MUST return
 the established result or a conflict; it MUST NOT silently repeat a mutation.
 
+### 6.1 Operation members (STD-03)
+
+The envelope is the operation envelope. Three optional members (additive within
+`wellmanifest.protocol/v1`) make its behaviour explicit; the rules are
+implemented identically by `wellmanifest.operation` and `packages/js`:
+
+- `effects` `{class, targets?}`: `class` is one of `none`, `read`, `write`,
+  `external` or `irreversible`; `targets` are concrete URIs in an existing URI
+  profile. A mutating class (`write`, `external`, `irreversible`) MUST be a
+  `command` with an `idempotency_key` (`WM-OP-003`). A `query` MUST be `none`
+  or `read` (`WM-OP-004`).
+- `error` `{code, category, retryable, message, details?}`: `code` follows the
+  diagnostic namespace (`WM-`/`GOV-`); `category` is one of `validation`,
+  `authorization`, `not_found`, `conflict`, `idempotency_conflict`,
+  `unsupported`, `unavailable`, `timeout`, `internal`. It is allowed only on
+  `result` and `diagnostic` envelopes (`WM-OP-005`); a `result` with an error
+  has a `null` payload (`WM-OP-006`); `validation`, `authorization`,
+  `idempotency_conflict` and `unsupported` MUST NOT be retryable (`WM-OP-007`).
+- `evidence` `[{role, uri, digest, media_type?}]`: `role` is `input`,
+  `output`, `log`, `receipt` or `attestation`; `uri` is a concrete URI in an
+  existing profile (for example `urtlog://`, `https://`, a URI process
+  address); `digest` (`sha256:` + 64 hex) pins the referenced bytes. A URI
+  appears at most once (`WM-OP-008`). Schema violations are `WM-OP-001`.
+
+### 6.2 Idempotency fingerprint
+
+The fingerprint is the `wellm-canonical-json/v1` domain-tagged digest
+(`schemas/IDENTITY.md`, kind `operation-request`) of `operation`,
+`contract_ref`, `schema_ref`, `payload` and `effects`; absent members count
+as `null`. Transport identity (`id`, `timestamp`, `idempotency_key`, `accept`,
+`runtime`, `metadata`) is excluded. A receiver that sees a known key with the
+same fingerprint returns the established result; with a different fingerprint
+it returns `WM-IDEMPOTENCY-409` (category `idempotency_conflict`) and MUST NOT
+execute. Authorization is still checked first.
+
+Cross-language golden vectors: `tests/fixtures/identity-vectors.json` and
+`tests/fixtures/operation-vectors.json`.
+
 ## 7. Runtime targets
 
 A target declares `runtime_ref`, `environment`, `execution` and bounded
