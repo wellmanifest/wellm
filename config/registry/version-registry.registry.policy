@@ -1,0 +1,36 @@
+DOCUMENT WELLM_VERSION_REGISTRY
+VERSION 1
+LANGUAGE EN
+MODE STRICT
+PURPOSE "Declarative Policy DSL v1.1 compilation for wellm config/version-registry.json protocols"
+POLICY "wellmanifest.registry/policy/v1"
+
+SOURCE WELLM_PROTOCOLS
+  KIND = "artifact"
+  ADAPTER = "json-entries@v1"
+  COLLECTION_KEY = "protocols"
+  ROOTS = ["config/version-registry.json"]
+  SYMLINKS = "forbid"
+  PIN_MODE = "content-sha256"
+END
+
+PROJECTION VERSION_PROTOCOLS_V1
+  SCHEMA = "wellm.version-registry/v1"
+  FORMAT = "repo-json@1"
+  OUTPUT = "config/registry/generated/version-registry.projection.json"
+  HASHES = ["artifactSha256", "semanticSha256"]
+  SORT_BY = ["id"]
+END
+
+RULE WELLM-SEC-001 TYPE FORBIDDEN
+WHEN ENTRY.HAS_SECRET_LITERAL = TRUE OR ENTRY.IS_SYMLINK = TRUE
+FORBID INCLUDE TARGET = VERSION_PROTOCOLS_V1
+DO RECORD REASON = "SECRET_OR_SYMLINK_FORBIDDEN"
+
+RULE WELLM-INC-001 TYPE REQUIRED
+WHEN ENTRY.HAS_SECRET_LITERAL = FALSE AND ENTRY.IS_SYMLINK = FALSE AND ENTRY.ID != ""
+DO INCLUDE TARGET = VERSION_PROTOCOLS_V1 TAG = "source:wellm-version-registry"
+
+ASSERT UNIQUE(VERSION_PROTOCOLS_V1, "id")
+ASSERT COUNT(VERSION_PROTOCOLS_V1) >= 1
+ASSERT ALL_HAVE(VERSION_PROTOCOLS_V1, ["source_id", "content_sha256", "id"])
