@@ -1,0 +1,168 @@
+{
+  "authority": "catalog_only_no_execution_grant",
+  "entries": [
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm-governance-profile@1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm-governance-profile@1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.env-contract/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.env-contract/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.intent-format-analysis/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.intent-format-analysis/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.intent-format-project/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.intent-format-project/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.iot-device-config/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.iot-device-config/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.iot-telemetry/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.iot-telemetry/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.todo2code-format-evidence/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.todo2code-format-evidence/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.type-module/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.type-module/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellm.version-registry/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellm.version-registry/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellmanifest-ir/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellmanifest-ir/v1/v1.0.0"
+    },
+    {
+      "content_sha256": "sha256:60087fa1a7336e36b67bf3e0e7bbe6d0e4dd2adb1a72d4b1983426490ccbd9a1",
+      "effects": [
+        "read"
+      ],
+      "id": "wellmanifest.protocol/v1",
+      "source_id": "WELLM_PROTOCOLS",
+      "source_kind": "artifact",
+      "source_path": "config/version-registry.json",
+      "tags": [
+        "source:wellm-version-registry"
+      ],
+      "uri": "artifact://wellmanifest.protocol/v1/v1.0.0"
+    }
+  ],
+  "entry_count": 11,
+  "generated_by": "wellmanifest-registry/0.1.0",
+  "grants_execution_authority": false,
+  "projection_id": "VERSION_PROTOCOLS_V1",
+  "schema": "wellmanifest.registry/projection/v1",
+  "source_dsl": "config/registry/version-registry.registry.policy",
+  "spec_sha256": "sha256:db2acb7cac56fa7e588ab6b506b75de5801918e88edd967654db0a60ca41e913",
+  "target_schema": "wellm.version-registry/v1",
+  "ttl": null
+}

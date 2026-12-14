@@ -1,0 +1,16 @@
+{
+  "artifactSha256": "sha256:2795a3f2349b9ca5ad857e98fd2fa18a667475b6606b24debcee255187ff0016",
+  "entryCount": 11,
+  "generator": {
+    "name": "wellmanifest-registry",
+    "version": "0.1.0"
+  },
+  "projectionId": "VERSION_PROTOCOLS_V1",
+  "schema": "wellmanifest.registry/sidecar/v1",
+  "semanticSha256": "sha256:2ae8c66ba979bca960c021eb9ef00395f64df9ea34f77d2ac08cae99627d1672",
+  "source": "config/registry/version-registry.registry.policy",
+  "specSha256": "sha256:db2acb7cac56fa7e588ab6b506b75de5801918e88edd967654db0a60ca41e913",
+  "target": "config/registry/generated/version-registry.projection.json",
+  "targetFormat": "repo-json@1",
+  "targetSchema": "wellm.version-registry/v1"
+}
