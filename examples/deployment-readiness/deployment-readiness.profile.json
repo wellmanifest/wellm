@@ -1,0 +1,123 @@
+{
+  "schema": "subactor.doql-situation-profile/v1",
+  "id": "deployment-readiness.synthetic",
+  "version": 1,
+  "status": "active",
+  "subject": {
+    "kind": "system",
+    "ref": "system:deployment-readiness-gate"
+  },
+  "sources": [
+    {
+      "id": "integrations",
+      "snapshot_path": "integration_rows",
+      "source_ref": "snapshot:synthetic/deployment-readiness",
+      "object_type": "integration",
+      "required": true,
+      "max_objects": 200
+    }
+  ],
+  "metrics": [
+    {
+      "id": "integration_count",
+      "operation": "count",
+      "source": "integrations"
+    },
+    {
+      "id": "confirmed_count",
+      "operation": "count_where",
+      "source": "integrations",
+      "where": "item.evidence_confirmed == true and item.blocked == false and item.uncertain == false"
+    },
+    {
+      "id": "missing_evidence_count",
+      "operation": "count_where",
+      "source": "integrations",
+      "where": "item.evidence_confirmed == false"
+    },
+    {
+      "id": "blocked_count",
+      "operation": "count_where",
+      "source": "integrations",
+      "where": "item.blocked == true"
+    },
+    {
+      "id": "unknown_count",
+      "operation": "count_where",
+      "source": "integrations",
+      "where": "item.uncertain == true or item.evidence_confirmed == null"
+    },
+    {
+      "id": "readiness_ratio",
+      "operation": "ratio",
+      "numerator": "confirmed_count",
+      "denominator": "integration_count",
+      "precision": 4
+    }
+  ],
+  "assessments": [
+    {
+      "id": "deployment_readiness",
+      "rules": [
+        {
+          "when": "metrics.blocked_count > 0",
+          "value": "blocked",
+          "priority": 300
+        },
+        {
+          "when": "metrics.integration_count == 0 or metrics.unknown_count > 0 or metrics.missing_evidence_count > 0",
+          "value": "unknown",
+          "priority": 200
+        },
+        {
+          "when": "metrics.confirmed_count == metrics.integration_count and metrics.integration_count > 0",
+          "value": "ready",
+          "priority": 100
+        },
+        {
+          "when": "metrics.integration_count >= 0",
+          "value": "unknown",
+          "priority": 0
+        }
+      ]
+    }
+  ],
+  "decision_candidates": [
+    {
+      "id": "propose_deployment_review",
+      "title": "All synthetic integrations verified — propose independent deployment review",
+      "when": "situation.assessments.deployment_readiness == \"ready\"",
+      "owner": "role:release-approver",
+      "strategy_ref": "strategy:wellmanifest.deployment-readiness/v1",
+      "eql_ref": "eql:deployment-readiness-confirmed/v1",
+      "evidence_refs": [
+        "snapshot:synthetic/deployment-readiness"
+      ]
+    },
+    {
+      "id": "collect_missing_evidence",
+      "title": "Collect missing or uncertain integration evidence before any deployment gate",
+      "when": "situation.assessments.deployment_readiness == \"unknown\" or situation.assessments.deployment_readiness == \"blocked\"",
+      "owner": "role:owner",
+      "strategy_ref": "strategy:wellmanifest.deployment-readiness/v1",
+      "eql_ref": "eql:deployment-readiness-gap-review/v1",
+      "evidence_refs": [
+        "snapshot:synthetic/deployment-readiness"
+      ]
+    }
+  ],
+  "policy": {
+    "read_only": true,
+    "automatic_mutation_allowed": false,
+    "include_raw_objects": false,
+    "max_total_objects": 200,
+    "max_decision_candidates": 10
+  },
+  "provenance": {
+    "created_by": "agent:antigravity",
+    "created_at": "2026-12-24T08:44:00.000Z",
+    "knowledge_refs": [
+      "scope://github.com/wellmanifest/wellm"
+    ]
+  }
+}
