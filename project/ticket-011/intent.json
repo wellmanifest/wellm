@@ -1,0 +1,89 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-011",
+  "summary": "Use the canonical schema host",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-011/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "examples/governance/fixtures/manifest.schema.json",
+    "examples/governance/generated/manifest.default.json",
+    "examples/governance/manifest.wm",
+    "tests/fixtures/governance-current/manifest.default.json",
+    "tests/fixtures/governance-current/manifest.schema.json",
+    "examples/governance/generated/manifest.default.json.wellm-meta.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "921e812682825e0320cf3558f8d7b5e5424de605",
+    "targetBranch": "main",
+    "outcome": "The maintained identifiers use the canonical wellmanifest.com host.",
+    "nonGoals": [
+      "Change rules or data fields.",
+      "Edit files managed by wellmanifest/new-project."
+    ],
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "budgets": {
+      "maxImplementationFiles": 6,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Change only the host in identifiers and refresh the digests that depend on the changed files.",
+      "components": [
+        {
+          "name": "contract",
+          "paths": [
+            "examples/governance/fixtures/manifest.schema.json",
+            "examples/governance/generated/manifest.default.json",
+            "examples/governance/generated/manifest.default.json.wellm-meta.json",
+            "examples/governance/manifest.wm",
+            "tests/fixtures/governance-current/manifest.default.json",
+            "tests/fixtures/governance-current/manifest.schema.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "git grep -n wellmanifest.dev -- . ':!project' ':!.governance'"
+        ],
+        "evidence": "No match."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "./project/governance-check.sh"
+        ],
+        "evidence": "Local gate."
+      }
+    ]
+  }
+}

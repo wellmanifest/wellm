@@ -1,16 +1,16 @@
 {
-  "artifactSha256": "sha256:223775280426692483e4dfc09152b60dc3747620f70c1eb8af12ca3e84b8b511",
+  "artifactSha256": "sha256:d4fda3649ca51f1da3e8becf77560f5ea298040f0d603cb28edb5c5c4f59fb1d",
   "generator": {
     "name": "wellm",
     "version": "0.2.2"
   },
   "schema": "wellm.artifact-metadata/v1",
   "schemaRef": "fixtures/manifest.schema.json",
-  "schemaSha256": "sha256:33cb8154e363b2a147a1499eef116f329d8d513d3a3c8cc9c5ba5f67d5230c41",
-  "semanticSha256": "sha256:d1dde86327a1a70bfcfe1d9cccca740cbbae55f96d9a47ae566856507f1da753",
+  "schemaSha256": "sha256:f207bec008ef22daea9152083e5ff00766c5e7c8ca7e804cfeea6f3cea368878",
+  "semanticSha256": "sha256:0cace7e560332c39c8b3832ad54d25cbc6a84597ea407fff57f09de5e6a4fd02",
   "source": "manifest.wm",
   "sourceDialect": "typed@1",
-  "sourceSha256": "sha256:dd70f49d8a3c4d7a496be11203e35c09c8eafb160813f7f1940e18bf765b1a36",
+  "sourceSha256": "sha256:b97c746c8ae72d0e3050034819de2245e3c4787743db259903cc31b69c20c1ea",
   "target": "generated/manifest.default.json",
   "targetProfile": "repo-json@1"
 }

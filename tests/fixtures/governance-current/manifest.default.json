@@ -36,7 +36,7 @@
       "actor"
     ],
     "reviewVerificationMethod": "github-api-allowlist",
-    "signedAttestationPredicateType": "https://wellmanifest.dev/attestations/validator/v1"
+    "signedAttestationPredicateType": "https://wellmanifest.com/attestations/validator/v1"
   },
   "ticket": {
     "root": "project",
