@@ -369,7 +369,7 @@ def main() -> None:
                 indent=2,
             )
         )
-        raise SystemExit(0 if args.allow_missing else 2)
+        raise SystemExit(0 if args.allow_missing else 2) from None
 
     dotenv_path = Path(args.dotenv).resolve()
     try:
