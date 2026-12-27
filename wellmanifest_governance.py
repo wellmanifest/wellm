@@ -196,7 +196,7 @@ def _changed_paths(root: Path, base: str) -> list[str]:
     return sorted(paths)
 
 
-def pytest_sessionstart(session: object) -> None:
+def _run_governance_gate(session: object) -> None:
     """Run repository governance once before pytest executes product tests."""
     config = getattr(session, "config", None)
     options = getattr(config, "option", None)
@@ -243,3 +243,13 @@ def pytest_sessionstart(session: object) -> None:
         raise GovernanceGateError(
             f"GOV-PACKAGING-003: governance gate failed with exit code {result.returncode}"
         )
+
+
+def pytest_sessionstart(session: object) -> None:
+    """Run the gate and report a rejection as a structured pytest exit."""
+    try:
+        _run_governance_gate(session)
+    except GovernanceGateError as error:
+        import pytest
+
+        pytest.exit(str(error), returncode=pytest.ExitCode.TESTS_FAILED)
