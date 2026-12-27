@@ -91,8 +91,8 @@ where = ["src"]
 wellmanifest = ["static/*", "resources/*.json", "generated/*.py"]
 
 [tool.wellmanifest]
-standard = "0.20.174"
-revision = "89569daf34fdbc75be01804d5a48cb0fc87a70a6"
+standard = "0.20.186"
+revision = "d27c2562dc9f0d4caa8c0ce77be9db98658e29ac"
 gate = "project/governance-check.sh"
 
 [tool.pytest.ini_options]
