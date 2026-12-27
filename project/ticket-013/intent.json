@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-013",
+  "summary": "Add docs/README.md index for wellmanifest/wellm",
+  "workstream": "integration",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-013/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "docs/README.md"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "55dccf4e1b8ce630ecde3d8d3a5ab0df54ba090e",
+    "targetBranch": "main",
+    "outcome": "Add docs/README.md indexing all 28 existing docs/*.md files to satisfy wellmanifest/docs (clearing GOV-DOCS-INDEX-MISSING).",
+    "nonGoals": [
+      "Do not modify existing docs/*.md, src/, or pyproject.toml."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Create docs/README.md indexing every existing markdown document under docs/ and root README.md.",
+      "components": [
+        {
+          "name": "docs-index",
+          "paths": [
+            "docs/README.md"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman check",
+          "./project/governance-check.sh --base origin/main --no-cache"
+        ],
+        "evidence": "GOV-DOCS-INDEX-MISSING is cleared and governance-check exits 0."
+      }
+    ]
+  }
+}
