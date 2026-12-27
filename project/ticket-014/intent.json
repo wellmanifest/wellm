@@ -1,0 +1,72 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-014",
+  "summary": "Add canonical .governance/poa.json for wellmanifest/wellm",
+  "workstream": "governance",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P2",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-014/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    ".governance/poa.json"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "55dccf4e1b8ce630ecde3d8d3a5ab0df54ba090e",
+    "targetBranch": "main",
+    "outcome": "Add canonical .governance/poa.json matching poa.process/v1 to satisfy wellmanifest/poa (clearing GOV-POA-MISSING).",
+    "nonGoals": [
+      "Do not modify src/, tests/, docs/, or existing .governance/ files."
+    ],
+    "complexity": "XS",
+    "estimatedMinutes": 10,
+    "budgets": {
+      "maxImplementationFiles": 1,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Create .governance/poa.json following the exact poa.process/v1 contract used by wellmanifest/polycell.",
+      "components": [
+        {
+          "name": "poa-contract",
+          "paths": [
+            ".governance/poa.json"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "wellman check",
+          "./project/governance-check.sh --base origin/main --no-cache"
+        ],
+        "evidence": "GOV-POA-MISSING is cleared and governance-check exits 0."
+      }
+    ]
+  }
+}
