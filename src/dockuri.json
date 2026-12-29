@@ -122,7 +122,31 @@
           "context": {"type": "object"}
         }
       },
-      "outputSchema": {}
+      "outputSchema": {
+        "anyOf": [
+          {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "number", "boolean", "array", "object", "null"]
+            }
+          },
+          {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": {
+                    "type": ["string", "number", "boolean", "array", "object", "null"]
+                  }
+                },
+                {"type": ["string", "number", "boolean", "null"]}
+              ]
+            }
+          },
+          {"type": ["string", "number", "boolean", "null"]}
+        ]
+      }
     },
     {
       "id": "compute_wellm_semantic_sha256",
@@ -162,7 +186,39 @@
         }
       },
       "outputSchema": {
-        "type": "object"
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "schema",
+          "ok",
+          "contract",
+          "dotenv",
+          "declared",
+          "referenced",
+          "unused",
+          "errors"
+        ],
+        "properties": {
+          "schema": {"const": "wellm.env-check/v1"},
+          "ok": {"type": "boolean"},
+          "contract": {"type": "string"},
+          "dotenv": {"type": ["string", "null"]},
+          "declared": {"type": "integer"},
+          "referenced": {"type": "integer"},
+          "unused": {"type": "array", "items": {"type": "string"}},
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["code", "message"],
+              "properties": {
+                "code": {"type": "string"},
+                "message": {"type": "string"}
+              }
+            }
+          }
+        }
       }
     }
   ]

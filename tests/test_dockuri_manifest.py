@@ -55,6 +55,17 @@ class WellmDockuriManifestTests(unittest.TestCase):
             self.assertTrue(set(op["effects"]).issubset({"pure", "read"}), op["effects"])
             self.assertEqual(op["inputSchema"]["type"], "object")
             self.assertIs(op["inputSchema"]["additionalProperties"], False)
+            if op["id"] in {"evaluate_wellm_expression", "verify_wellm_env_contract"}:
+                self._assert_closed_schema(op["outputSchema"], op["id"])
+            else:
+                out = op["outputSchema"]
+                self.assertTrue(out.get("type") or "const" in out or "enum" in out, op["id"])
+                if out.get("type") == "object":
+                    self.assertIn("properties", out, op["id"])
+                    ap = out.get("additionalProperties")
+                    self.assertTrue(ap is False or (isinstance(ap, dict) and bool(ap)), op["id"])
+                if out.get("type") == "array":
+                    self.assertIsInstance(out.get("items"), dict, op["id"])
 
         by_id = {op["id"]: op for op in ops}
         id_out = by_id["compute_wellm_contract_identity"]["outputSchema"]
@@ -65,6 +76,34 @@ class WellmDockuriManifestTests(unittest.TestCase):
             id_out["properties"]["canonicalization"]["const"],
             "wellm-canonical-json/v1",
         )
+
+    def _assert_closed_schema(self, schema: dict[str, Any], ctx: str) -> None:
+        self.assertIsInstance(schema, dict, ctx)
+        if "anyOf" in schema:
+            self.assertTrue(schema["anyOf"], ctx)
+            for branch in schema["anyOf"]:
+                self._assert_closed_schema(branch, ctx)
+            return
+        stype = schema.get("type")
+        if stype == "object":
+            ap = schema.get("additionalProperties")
+            if ap is False:
+                props = schema.get("properties")
+                self.assertIsInstance(props, dict, ctx)
+                for key, sub in props.items():
+                    self._assert_closed_schema(sub, f"{ctx}.{key}")
+            else:
+                self.assertIsInstance(ap, dict, ctx)
+                self.assertIn("type", ap, ctx)
+        elif stype == "array":
+            items = schema.get("items")
+            self.assertIsInstance(items, dict, ctx)
+            self._assert_closed_schema(items, f"{ctx}[]")
+        else:
+            self.assertTrue(
+                "type" in schema or "const" in schema or "enum" in schema,
+                ctx,
+            )
 
     def test_runtime_refs_resolve_and_invoke_all_seven_operations(self) -> None:
         manifest = _load_strict(MANIFEST_PATH)
@@ -135,7 +174,16 @@ class WellmDockuriManifestTests(unittest.TestCase):
         # 7. verify_wellm_env_contract
         env_res = resolved["verify_wellm_env_contract"](root=ROOT)
         self.assertIsInstance(env_res, dict)
-        self.assertIn("ok", env_res)
+        self.assertEqual(
+            set(env_res.keys()),
+            {"schema", "ok", "contract", "dotenv", "declared", "referenced", "unused", "errors"},
+        )
+        self.assertEqual(env_res["schema"], "wellm.env-check/v1")
+        self.assertIsInstance(env_res["ok"], bool)
+        self.assertIsInstance(env_res["declared"], int)
+        self.assertIsInstance(env_res["referenced"], int)
+        self.assertIsInstance(env_res["unused"], list)
+        self.assertIsInstance(env_res["errors"], list)
 
 
 if __name__ == "__main__":
