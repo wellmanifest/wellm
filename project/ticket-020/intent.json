@@ -1,0 +1,82 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-020",
+  "summary": "Close DockURI outputSchema contracts for wellmanifest/wellm",
+  "workstream": "application",
+  "classification": {
+    "kind": "SERVICE",
+    "priority": "P1",
+    "origin": "health"
+  },
+  "allowedPaths": [
+    "project/ticket-020/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/dockuri.json",
+    "tests/test_dockuri_manifest.py"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "26859522bd555fb11cbe479c4ac705b81d78d3c4",
+    "targetBranch": "main",
+    "outcome": "Close both non-closed outputSchema contracts (evaluate_wellm_expression, verify_wellm_env_contract) in src/dockuri.json and enforce recursive schema closure plus live return-shape parity in tests/test_dockuri_manifest.py.",
+    "nonGoals": [
+      "Modifying src/wellmanifest/*.py runtime modules or operation IDs, URIs, and inputSchema contracts.",
+      "Granting execution, dispatch, auto-import, or production authority."
+    ],
+    "complexity": "S",
+    "estimatedMinutes": 15,
+    "budgets": {
+      "maxImplementationFiles": 2,
+      "maxAffectedComponents": 1,
+      "maxPublicInterfaceChanges": 0,
+      "maxRuntimeDependencies": 0
+    },
+    "architecture": {
+      "status": "accepted",
+      "decision": "Tighten only outputSchema definitions in src/dockuri.json and extend conformance tests in tests/test_dockuri_manifest.py.",
+      "components": [
+        {
+          "name": "wellm-dockuri-manifest",
+          "paths": [
+            "src/dockuri.json",
+            "tests/test_dockuri_manifest.py"
+          ]
+        }
+      ],
+      "responsibilityChanges": false,
+      "interfaceChanges": [],
+      "dataChanges": [],
+      "ui": {
+        "impact": "none",
+        "states": [],
+        "evidence": []
+      },
+      "rollback": "Revert the merge commit."
+    },
+    "runtimeDependencies": [],
+    "validation": [
+      {
+        "criterion": "AC-01",
+        "commands": [
+          "PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest discover -s tests -p test_dockuri_manifest.py -q"
+        ],
+        "evidence": "All DockURI closure and live env-contract tests pass with zero skips."
+      },
+      {
+        "criterion": "AC-02",
+        "commands": [
+          "ruff check tests/test_dockuri_manifest.py",
+          "PYTHONDONTWRITEBYTECODE=1 ./project/governance-check.sh"
+        ],
+        "evidence": "Zero ruff errors and governance gate reports GOV-PASS."
+      }
+    ]
+  }
+}
