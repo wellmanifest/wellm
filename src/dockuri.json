@@ -1,0 +1,169 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "wellmanifest-wellm",
+  "repository": "https://github.com/wellmanifest/wellm",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "compute_wellm_contract_identity",
+      "name": "compute_wellm_contract_identity",
+      "uri": "proc://wellmanifest-wellm/contract-identity/v1",
+      "desc": "Compute separated portable, implementation, package, and optional host-binding digests under wellm-canonical-json/v1 read-only.",
+      "effects": ["read"],
+      "runtimeRef": "src/wellmanifest/identity.py:contract_identity",
+      "tags": ["wellm", "identity", "digest"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contract", "root", "implementation", "name", "version"],
+        "properties": {
+          "contract": {"type": "object"},
+          "root": {"type": "string"},
+          "implementation": {"type": "array", "items": {"type": "string"}},
+          "name": {"type": "string"},
+          "version": {"type": "string"},
+          "dependency_lock": {"type": ["object", "null"]},
+          "binding": {"type": ["object", "null"]}
+        }
+      },
+      "outputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["schema", "canonicalization", "package", "digests"],
+        "properties": {
+          "schema": {"const": "wellm.contract-identity/v1"},
+          "canonicalization": {"const": "wellm-canonical-json/v1"},
+          "package": {"type": "object"},
+          "digests": {"type": "object"}
+        }
+      }
+    },
+    {
+      "id": "compute_wellm_portable_digest",
+      "name": "compute_wellm_portable_digest",
+      "uri": "proc://wellmanifest-wellm/portable-digest/v1",
+      "desc": "Compute a domain-tagged SHA-256 portable contract digest, refusing host-local values fail-closed.",
+      "effects": ["pure"],
+      "runtimeRef": "src/wellmanifest/identity.py:portable_digest",
+      "tags": ["wellm", "identity", "portable"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["contract"],
+        "properties": {
+          "contract": {"type": "object"}
+        }
+      },
+      "outputSchema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    {
+      "id": "check_wellm_portable_violations",
+      "name": "check_wellm_portable_violations",
+      "uri": "proc://wellmanifest-wellm/portable-violations/v1",
+      "desc": "Inspect a value for host-local paths, file URIs, and loopback endpoints that break contract portability.",
+      "effects": ["pure"],
+      "runtimeRef": "src/wellmanifest/identity.py:portable_violations",
+      "tags": ["wellm", "identity", "portable", "check"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "properties": {
+          "value": {},
+          "path": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "string"}
+      }
+    },
+    {
+      "id": "detect_wellm_schema_breaking_changes",
+      "name": "detect_wellm_schema_breaking_changes",
+      "uri": "proc://wellmanifest-wellm/detect-schema-breaking-changes/v1",
+      "desc": "Compare two JSON Schemas structurally and report narrowing rules that break exact-major compatibility.",
+      "effects": ["pure"],
+      "runtimeRef": "src/wellmanifest/schema_compat.py:breaking_changes",
+      "tags": ["wellm", "schema", "compatibility"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["old", "new"],
+        "properties": {
+          "old": {},
+          "new": {},
+          "pointer": {"type": "string"}
+        }
+      },
+      "outputSchema": {
+        "type": "array",
+        "items": {"type": "string"}
+      }
+    },
+    {
+      "id": "evaluate_wellm_expression",
+      "name": "evaluate_wellm_expression",
+      "uri": "proc://wellmanifest-wellm/evaluate-expression/v1",
+      "desc": "Evaluate a side-effect-free WellM policy/profile expression against an explicit context mapping.",
+      "effects": ["pure"],
+      "runtimeRef": "src/wellmanifest/expressions.py:evaluate_expression",
+      "tags": ["wellm", "expressions", "policy"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["expression", "context"],
+        "properties": {
+          "expression": {"type": "string"},
+          "context": {"type": "object"}
+        }
+      },
+      "outputSchema": {}
+    },
+    {
+      "id": "compute_wellm_semantic_sha256",
+      "name": "compute_wellm_semantic_sha256",
+      "uri": "proc://wellmanifest-wellm/semantic-sha256/v1",
+      "desc": "Compute the canonical semantic SHA-256 digest of a JSON-compatible document.",
+      "effects": ["pure"],
+      "runtimeRef": "src/wellmanifest/governance.py:semantic_sha256",
+      "tags": ["wellm", "governance", "digest"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["value"],
+        "properties": {
+          "value": {}
+        }
+      },
+      "outputSchema": {
+        "type": "string",
+        "pattern": "^sha256:[0-9a-f]{64}$"
+      }
+    },
+    {
+      "id": "verify_wellm_env_contract",
+      "name": "verify_wellm_env_contract",
+      "uri": "proc://wellmanifest-wellm/verify-env-contract/v1",
+      "desc": "Verify a repository's environment contract against referenced variables and optional dotenv file read-only.",
+      "effects": ["read"],
+      "runtimeRef": "src/wellmanifest/env_contract.py:verify_env_contract",
+      "tags": ["wellm", "env", "contract"],
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "root": {"type": ["string", "null"]},
+          "dotenv": {"type": ["string", "null"]}
+        }
+      },
+      "outputSchema": {
+        "type": "object"
+      }
+    }
+  ]
+}
